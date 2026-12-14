@@ -1,0 +1,1148 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>FORJA — Testador de PC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0c0e; --bg2:#101216; --panel:#14161b; --panel2:#191c22; --line:#262b34; --line2:#333a46;
+    --ink:#f2f3f5; --muted:#9aa3b2; --faint:#6b7484;
+    --fire:#ff6a00; --fire2:#ffb020; --fire-soft:rgba(255,106,0,.13);
+    --ok:#35d07f; --warn:#ffb020; --err:#ff4d4d;
+    --ok-soft:rgba(53,208,127,.12); --warn-soft:rgba(255,176,32,.12); --err-soft:rgba(255,77,77,.12);
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 8px);
+    background-image:
+      radial-gradient(900px 420px at 85% -120px, rgba(255,106,0,.16), transparent 60%),
+      radial-gradient(700px 380px at -10% 240px, rgba(255,176,32,.07), transparent 60%),
+      linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px);
+    background-size:auto,auto,44px 44px,44px 44px;
+  }
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;min-height:36px}
+  input,select{font:inherit;min-height:38px}
+  a{color:inherit}
+  .wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+
+  /* ---------- header ---------- */
+  header{padding:34px 0 8px}
+  .brandrow{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:14px}
+  .logo-mark{width:52px;height:52px;flex:none;border-radius:12px;background:linear-gradient(145deg,var(--fire),#c63d00);
+    display:grid;place-items:center;box-shadow:0 10px 30px rgba(255,106,0,.35)}
+  .logo-mark svg{width:30px;height:30px}
+  .logo-name{font-size:40px;font-weight:900;font-style:italic;letter-spacing:.02em;line-height:.95}
+  .logo-name span{color:var(--fire)}
+  .logo-sub{color:var(--muted);font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin-top:3px}
+  .head-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid var(--line2);border-radius:10px;
+    background:var(--panel2);font-weight:700;font-size:14px;transition:border-color .15s,background .15s}
+  .btn:hover{border-color:var(--fire)}
+  .btn.primary{background:linear-gradient(145deg,var(--fire),#e04e00);border-color:transparent;color:#fff}
+  .btn.primary:hover{filter:brightness(1.08)}
+  h1{font-size:clamp(30px,4.6vw,52px);font-weight:900;line-height:1.04;letter-spacing:-.01em;margin:26px 0 10px;max-width:820px}
+  h1 em{font-style:italic;color:var(--fire)}
+  .lede{color:var(--muted);font-size:16.5px;line-height:1.55;max-width:760px;margin:0}
+  .lede strong{color:var(--ink)}
+
+  /* ---------- presets ---------- */
+  .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:28px 0 8px}
+  .preset{text-align:left;background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    border-radius:var(--radius);padding:18px;position:relative;overflow:hidden;transition:border-color .15s,transform .15s}
+  .preset:hover{border-color:var(--line2);transform:translateY(-2px)}
+  .preset.active{border-color:var(--fire);box-shadow:0 0 0 1px var(--fire),0 14px 34px rgba(255,106,0,.14)}
+  .preset .tag{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--fire2)}
+  .preset h3{margin:6px 0 4px;font-size:20px;font-weight:800}
+  .preset p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.45}
+  .preset .p-total{margin-top:14px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .preset .p-total b{font-family:"IBM Plex Mono",monospace;font-size:19px}
+  .preset .p-total span{font-size:11.5px;color:var(--faint)}
+  .preset .p-use{margin-top:10px;font-size:12.5px;font-weight:700;color:var(--fire)}
+  .preset.active .p-use{color:var(--ok)}
+
+  /* ---------- layout ---------- */
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:22px;align-items:start;margin-top:22px}
+  .section-title{display:flex;align-items:center;gap:12px;margin:6px 0 14px}
+  .section-title h2{font-size:22px;font-weight:900;margin:0;letter-spacing:-.01em}
+  .section-title .rule{flex:1;height:1px;background:var(--line)}
+  .section-title .hint{color:var(--faint);font-size:12.5px;font-weight:600}
+
+  /* ---------- categories ---------- */
+  .cat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+  .cat-head{width:100%;display:flex;align-items:center;gap:14px;padding:15px 18px;text-align:left}
+  .cat-head:hover{background:var(--panel2)}
+  .cat-ico{width:42px;height:42px;flex:none;border-radius:10px;background:var(--bg2);border:1px solid var(--line);
+    display:grid;place-items:center;color:var(--fire2)}
+  .cat-ico svg{width:23px;height:23px}
+  .cat-main{flex:1;min-width:0}
+  .cat-name{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+  .cat-sel{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  .cat-sel.empty{color:var(--faint);font-weight:600}
+  .cat-price{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px;white-space:nowrap}
+  .cat-chev{color:var(--faint);transition:transform .2s;flex:none}
+  .cat.open .cat-chev{transform:rotate(180deg)}
+  .cat-body{display:none;border-top:1px solid var(--line);padding:16px 18px 18px;background:var(--bg2)}
+  .cat.open .cat-body{display:block}
+  .cat-tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .search{flex:1;min-width:180px;display:flex;align-items:center;gap:8px;background:var(--panel);
+    border:1px solid var(--line);border-radius:10px;padding:0 12px}
+  .search svg{flex:none;color:var(--faint)}
+  .search input{flex:1;background:none;border:none;outline:none;color:var(--ink);font-size:14.5px;min-width:0}
+  .search input::placeholder{color:var(--faint)}
+  .sortsel{background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:0 10px;font-size:13.5px;font-weight:600}
+  .toggle{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);
+    border-radius:10px;padding:0 12px;font-size:13.5px;font-weight:700;color:var(--muted)}
+  .toggle .pill{width:34px;height:19px;border-radius:99px;background:var(--line2);position:relative;flex:none;transition:background .15s}
+  .toggle .pill::after{content:"";position:absolute;top:2.5px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
+  .toggle[aria-pressed="true"]{color:var(--ink);border-color:var(--fire)}
+  .toggle[aria-pressed="true"] .pill{background:var(--fire)}
+  .toggle[aria-pressed="true"] .pill::after{left:17px}
+
+  .items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .item{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px;
+    display:flex;flex-direction:column;gap:9px;transition:border-color .15s,background .15s;position:relative;width:100%}
+  .item:hover{border-color:var(--line2)}
+  .item.selected{border-color:var(--fire);background:linear-gradient(165deg,var(--fire-soft),var(--panel) 55%);
+    box-shadow:0 0 0 1px var(--fire)}
+  .item.incompat{opacity:.52}
+  .item.incompat:hover{opacity:.85}
+  .item-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .item-name{font-size:15.5px;font-weight:800;line-height:1.3}
+  .item-badge{flex:none;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+    padding:4px 8px;border-radius:99px;background:var(--fire);color:#fff}
+  .item-badge.bad{background:var(--err-soft);color:var(--err);border:1px solid rgba(255,77,77,.4);text-transform:none;letter-spacing:0;font-size:11px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-size:11.5px;font-weight:600;color:var(--muted);background:var(--bg2);border:1px solid var(--line);
+    padding:3px 8px;border-radius:99px}
+  .item-foot{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .item-price{font-family:"IBM Plex Mono",monospace;font-size:18px;font-weight:600}
+  .item-price small{display:block;font-family:"Archivo",sans-serif;font-size:10.5px;color:var(--faint);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+  .stores{display:flex;gap:6px;flex-wrap:wrap}
+  .store{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:var(--muted);
+    border:1px solid var(--line);border-radius:8px;padding:6px 9px;min-height:32px;text-decoration:none;background:var(--bg2)}
+  .store:hover{color:var(--fire2);border-color:var(--fire)}
+  .no-results{color:var(--muted);font-size:14px;padding:18px 4px;text-align:center;grid-column:1/-1}
+
+  /* ---------- summary panel ---------- */
+  .side{position:sticky;top:18px;display:flex;flex-direction:column;gap:14px}
+  .panel{background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:19px}
+  .panel h3{margin:0 0 4px;font-size:13px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--faint)}
+  .verdict{display:flex;align-items:center;gap:12px;margin:10px 0 4px}
+  .verdict-ico{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:21px;font-weight:900}
+  .verdict.ok .verdict-ico{background:var(--ok-soft);color:var(--ok);border:1.5px solid var(--ok)}
+  .verdict.warn .verdict-ico{background:var(--warn-soft);color:var(--warn);border:1.5px solid var(--warn)}
+  .verdict.err .verdict-ico{background:var(--err-soft);color:var(--err);border:1.5px solid var(--err)}
+  .verdict.inc .verdict-ico{background:var(--bg2);color:var(--muted);border:1.5px solid var(--line2)}
+  .verdict b{font-size:18.5px;font-weight:900;display:block;line-height:1.15}
+  .verdict span{color:var(--muted);font-size:13px}
+  .total-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:14px;
+    padding-top:14px;border-top:1px dashed var(--line2)}
+  .total-row .lbl{font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .total-val{font-family:"IBM Plex Mono",monospace;font-size:27px;font-weight:600;color:var(--fire2)}
+  .total-note{font-size:12px;color:var(--faint);line-height:1.5;margin-top:5px}
+  .watt{margin-top:16px}
+  .watt-row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-weight:600;margin-bottom:7px}
+  .watt-row b{color:var(--ink);font-family:"IBM Plex Mono",monospace;font-weight:600}
+  .meter{height:9px;border-radius:99px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+  .meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--fire2),var(--fire));transition:width .35s}
+  .meter i.over{background:var(--err)}
+  .sum-list{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .sum-list li{display:flex;justify-content:space-between;gap:12px;font-size:13px}
+  .sum-list .k{color:var(--faint);font-weight:700;flex:none}
+  .sum-list .v{text-align:right;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sum-list .v.missing{color:var(--faint)}
+  .code-row{display:flex;gap:8px;margin-top:12px}
+  .code-row input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;
+    color:var(--ink);padding:0 12px;font-size:13px;font-family:"IBM Plex Mono",monospace}
+  .code-row input::placeholder{color:var(--faint);font-family:"Archivo",sans-serif}
+  .checks{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:9px}
+  .checks li{display:flex;gap:10px;font-size:13.5px;line-height:1.45;color:var(--muted)}
+  .checks li b{color:var(--ink)}
+  .ck{flex:none;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;margin-top:1px}
+  .ck.ok{background:var(--ok-soft);color:var(--ok)}
+  .ck.warn{background:var(--warn-soft);color:var(--warn)}
+  .ck.err{background:var(--err-soft);color:var(--err)}
+
+  /* ---------- game tester ---------- */
+  .gamesec{margin:44px 0 10px;background:linear-gradient(170deg,#171a20,var(--panel) 45%);
+    border:1px solid var(--line);border-radius:20px;padding:26px;position:relative;overflow:hidden}
+  .gamesec::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;
+    background:linear-gradient(90deg,var(--fire),var(--fire2),transparent)}
+  .gamesec h2{font-size:clamp(24px,3.4vw,34px);font-weight:900;margin:0 0 6px}
+  .gamesec h2 em{font-style:italic;color:var(--fire)}
+  .gamesec .sub{color:var(--muted);margin:0 0 20px;font-size:15px;line-height:1.55;max-width:780px}
+  .game-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .game-tools .search{flex:1 1 280px;background:var(--bg2)}
+  .game-tools .sortsel{background:var(--bg2);min-height:40px}
+  .game-count{color:var(--faint);font-size:13px;font-weight:700}
+  .game-selected{color:var(--muted);font-size:13.5px;margin:0 0 12px}
+  .game-selected b{color:var(--fire2)}
+  .game-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;
+    max-height:448px;overflow-y:auto;padding:2px 6px 2px 2px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+  .game-empty{grid-column:1/-1;color:var(--muted);font-size:14.5px;text-align:center;padding:28px 12px;line-height:1.6}
+  .game-empty b{color:var(--ink)}
+  .game-more{margin-top:14px}
+  .btn[hidden]{display:none}
+  .game-btn{text-align:left;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;transition:border-color .15s}
+  .game-btn:hover{border-color:var(--line2)}
+  .game-btn.active{border-color:var(--fire);background:linear-gradient(160deg,var(--fire-soft),var(--bg2) 60%);box-shadow:0 0 0 1px var(--fire)}
+  .game-btn b{font-size:14.5px;font-weight:800;display:block;line-height:1.25}
+  .game-btn span{font-size:11.5px;color:var(--faint);font-weight:600}
+  .res-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:22px 0 6px}
+  .res-row .lbl{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+  .segmented{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:4px;gap:4px}
+  .segmented button{padding:8px 18px;border-radius:8px;font-weight:800;font-size:14px;color:var(--muted)}
+  .segmented button.active{background:linear-gradient(145deg,var(--fire),#e04e00);color:#fff}
+  .build-line{color:var(--muted);font-size:13.5px}
+  .build-line b{color:var(--ink)}
+  .fps-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+  .fps-card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:17px}
+  .fps-card .preset-name{font-size:11.5px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--faint)}
+  .fps-num{font-family:"IBM Plex Mono",monospace;font-size:31px;font-weight:600;margin:7px 0 1px;line-height:1}
+  .fps-num small{font-size:13px;color:var(--faint)}
+  .fps-verdict{font-size:13px;font-weight:800;margin-top:5px}
+  .fps-bar{height:8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);margin-top:12px;overflow:hidden}
+  .fps-bar i{display:block;height:100%;border-radius:99px;transition:width .4s}
+  .fps-limit{font-size:12px;color:var(--faint);margin-top:9px;font-weight:600}
+  .game-notes{display:flex;flex-direction:column;gap:8px;margin-top:18px}
+  .note{display:flex;gap:10px;font-size:13.5px;line-height:1.5;color:var(--muted);
+    background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:12px 14px}
+  .note b{color:var(--ink)}
+  .note .ck{margin-top:0}
+  .method{color:var(--faint);font-size:12.5px;line-height:1.6;margin-top:18px}
+  .empty-game{text-align:center;color:var(--muted);padding:34px 16px;font-size:15px;line-height:1.6}
+  .empty-game b{color:var(--ink)}
+
+  footer{color:var(--faint);font-size:12.5px;line-height:1.65;padding:30px 0 90px;max-width:900px}
+  footer b{color:var(--muted)}
+
+  .mobilebar{display:none}
+  .toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);background:#1e222b;color:var(--ink);
+    border:1px solid var(--fire);border-radius:11px;padding:12px 18px;font-weight:700;font-size:14px;
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:60;max-width:calc(100vw - 32px);text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:1020px){
+    .layout{grid-template-columns:minmax(0,1fr)}
+    .side{position:static;order:-1}
+    .game-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .fps-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:680px){
+    .wrap{padding:0 14px}
+    header{padding-top:22px}
+    .logo-name{font-size:32px}
+    .presets{grid-template-columns:1fr}
+    .items{grid-template-columns:1fr}
+    .game-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:368px}
+    .game-tools .search{flex-basis:100%}
+    .game-tools .sortsel{flex:1}
+    .gamesec{padding:20px 16px}
+    .cat-price{display:none}
+    .mobilebar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;gap:12px;align-items:center;
+      background:rgba(16,18,22,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line2);
+      padding:10px 16px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .mobilebar .mb-total{flex:1;min-width:0}
+    .mobilebar .mb-total small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+    .mobilebar .mb-total b{font-family:"IBM Plex Mono",monospace;font-size:17px;color:var(--fire2);white-space:nowrap}
+    .mobilebar .mb-verdict{font-size:11.5px;font-weight:800;white-space:nowrap}
+    .mobilebar a{display:inline-flex;align-items:center;padding:10px 11px;border-radius:10px;font-weight:800;font-size:12.5px;white-space:nowrap;
+      background:linear-gradient(145deg,var(--fire),#e04e00);color:#fff;text-decoration:none;min-height:40px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{transition:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brandrow">
+      <div class="logo">
+        <div class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c1 3.2-1.6 4.6-2.9 6C7.7 10 7 11.4 7 13a5 5 0 0 0 10 0c0-1.2-.4-2.3-1-3.3-.5 1-1.2 1.7-2.2 2.1.3-3.2-.5-6.6-1.8-9.3z"/><path d="M9.5 21.5h5"/></svg>
+        </div>
+        <div>
+          <div class="logo-name">FORJA<span>.</span></div>
+          <div class="logo-sub">Testador de PC</div>
+        </div>
+      </div>
+      <div class="head-actions">
+        <button class="btn" id="btn-clear" type="button">Limpar montagem</button>
+        <button class="btn primary" id="btn-copy" type="button">Copiar montagem</button>
+      </div>
+    </div>
+    <h1>Monte. Confira a compatibilidade. <em>Veja se roda.</em></h1>
+    <p class="lede">Escolha as peças e a FORJA confere na hora se tudo encaixa — socket, memória, tamanho, cooler e fonte.
+      Depois, teste a montagem nos jogos e veja o FPS estimado do <strong>mínimo ao ultra</strong>.
+      Os preços são <strong>valores de referência do protótipo</strong>; confira o preço do dia nas lojas pelos links de cada peça.</p>
+
+    <div class="presets" id="presets" role="group" aria-label="Montagens prontas"></div>
+  </header>
+
+  <div class="layout">
+    <main>
+      <div class="section-title">
+        <h2>1 · Escolha as peças</h2><div class="rule"></div>
+        <span class="hint">Peças esmaecidas não combinam com a seleção atual</span>
+      </div>
+      <div id="builder"></div>
+    </main>
+
+    <aside class="side" aria-label="Resumo da montagem">
+      <div class="panel">
+        <h3>Resumo da montagem</h3>
+        <div class="verdict inc" id="verdict"></div>
+        <div class="total-row">
+          <span class="lbl">Total de referência</span>
+          <span class="total-val" id="total">R$ 0</span>
+        </div>
+        <p class="total-note">Preços de referência do protótipo, sem frete. O valor real muda todo dia — use os links KaBuM, Pichau e Terabyte de cada peça para conferir.</p>
+        <div class="watt">
+          <div class="watt-row"><span>Consumo estimado</span><b id="watt-load">—</b></div>
+          <div class="meter"><i id="watt-meter" style="width:0%"></i></div>
+          <div class="watt-row" style="margin-top:7px"><span id="watt-psu">Fonte: —</span><b id="watt-rec">Recomendada: —</b></div>
+        </div>
+        <ul class="sum-list" id="sum-list"></ul>
+        <div class="code-row">
+          <input id="code-input" type="text" placeholder="Colar código de uma montagem…" aria-label="Código da montagem">
+          <button class="btn" id="btn-code" type="button">Aplicar</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Compatibilidade</h3>
+        <ul class="checks" id="checks"></ul>
+      </div>
+    </aside>
+  </div>
+
+  <section class="gamesec" id="jogos">
+    <h2>2 · Roda meu <em>jogo?</em></h2>
+    <p class="sub">São <strong id="game-total-count">500</strong> jogos no catálogo: busque pelo nome ou filtre por gênero, selecione um e escolha a resolução.
+      A estimativa cruza o desempenho relativo do processador e da placa de vídeo,
+      o teto que o processador impõe, a memória de vídeo (VRAM) e a RAM da sua montagem.</p>
+    <div class="game-tools">
+      <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="game-search" placeholder="Buscar jogo… ex.: Elden, FIFA, Stardew, Forza" aria-label="Buscar jogo pelo nome"></label>
+      <select class="sortsel" id="game-genre" aria-label="Filtrar por gênero">
+        <option value="">Todos os gêneros</option>
+      </select>
+      <span class="game-count" id="game-count" role="status"></span>
+    </div>
+    <p class="game-selected" id="game-selected"></p>
+    <div class="game-grid" id="game-grid" role="group" aria-label="Selecionar jogo"></div>
+    <button type="button" class="btn game-more" id="game-more" hidden>Mostrar mais jogos</button>
+    <div class="res-row">
+      <span class="lbl">Resolução</span>
+      <div class="segmented" id="res-seg" role="group" aria-label="Resolução">
+        <button type="button" data-res="0">1080p</button>
+        <button type="button" data-res="1">1440p</button>
+        <button type="button" data-res="2">4K</button>
+      </div>
+      <span class="build-line" id="build-line"></span>
+    </div>
+    <div id="fps-area"></div>
+    <p class="method"><b>Como ler:</b> os números são faixas estimadas, sem ray tracing (exceto onde indicado) e com upscaling desligado.
+      Os jogos mais populares têm calibração própria a partir de benchmarks públicos e dos requisitos divulgados;
+      o restante do catálogo é estimado por classe de exigência — gênero, época e reputação de otimização —, então a faixa
+      serve para saber se roda bem, no limite ou nem tenta, não como medição daquele título específico.
+      Drivers, temperatura, memória e o restante do sistema mudam o resultado real.</p>
+  </section>
+
+  <footer>
+    <b>FORJA — protótipo.</b> Catálogo curado com peças populares no Brasil e preços de referência para você sentir o tamanho do investimento.
+    A próxima etapa é ligar a busca de preços ao vivo da KaBuM, Pichau e Terabyte, com data da última conferência em cada peça.
+    Antes de comprar, confirme socket, medidas do gabinete e a fonte recomendada na página do produto.
+  </footer>
+</div>
+
+<div class="mobilebar" aria-hidden="false">
+  <div class="mb-total"><small>Total de referência</small><b id="mb-total">R$ 0</b></div>
+  <span class="mb-verdict" id="mb-verdict"></span>
+  <a href="#jogos">Roda meu jogo?</a>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= Catálogo curado (preços de referência do protótipo) =================
+   perf = índice relativo de desempenho em jogos (7800X3D ≈ 100 na CPU; RX 7900 XTX ≈ 100 na GPU) */
+var CATALOG = {
+cpu: [
+ {id:"r5-5500", name:"AMD Ryzen 5 5500", price:549, socket:"AM4", tdp:65, perf:55, igpu:false, specs:["6 núcleos / 12 threads","Socket AM4","65 W","Sem vídeo integrado"]},
+ {id:"r5-5600", name:"AMD Ryzen 5 5600", price:749, socket:"AM4", tdp:65, perf:62, igpu:false, specs:["6 núcleos / 12 threads","Socket AM4","65 W","Sem vídeo integrado"]},
+ {id:"r5-5600gt", name:"AMD Ryzen 5 5600GT", price:899, socket:"AM4", tdp:65, perf:60, igpu:true, igpuPerf:18, igpuName:"Radeon Vega 7", specs:["6 núcleos / 12 threads","Socket AM4","65 W","Vídeo integrado Vega 7"]},
+ {id:"r7-5700x3d", name:"AMD Ryzen 7 5700X3D", price:1499, socket:"AM4", tdp:105, perf:82, igpu:false, specs:["8 núcleos / 16 threads","3D V-Cache","Socket AM4","105 W"]},
+ {id:"r5-7600", name:"AMD Ryzen 5 7600", price:1399, socket:"AM5", tdp:65, perf:78, igpu:true, igpuPerf:10, igpuName:"Radeon RDNA 2", specs:["6 núcleos / 12 threads","Socket AM5 · DDR5","65 W","Vídeo integrado básico"]},
+ {id:"r7-7800x3d", name:"AMD Ryzen 7 7800X3D", price:2899, socket:"AM5", tdp:120, perf:100, igpu:true, igpuPerf:10, igpuName:"Radeon RDNA 2", specs:["8 núcleos / 16 threads","3D V-Cache","Socket AM5 · DDR5","120 W"]},
+ {id:"r7-9800x3d", name:"AMD Ryzen 7 9800X3D", price:3799, socket:"AM5", tdp:120, perf:108, igpu:true, igpuPerf:10, igpuName:"Radeon RDNA 2", specs:["8 núcleos / 16 threads","3D V-Cache","Socket AM5 · DDR5","120 W"]},
+ {id:"i5-12400f", name:"Intel Core i5-12400F", price:899, socket:"LGA1700", tdp:65, perf:66, igpu:false, specs:["6 núcleos / 12 threads","Socket LGA1700","65 W","Sem vídeo integrado"]},
+ {id:"i5-13400f", name:"Intel Core i5-13400F", price:1199, socket:"LGA1700", tdp:65, perf:72, igpu:false, specs:["10 núcleos / 16 threads","Socket LGA1700","65 W","Sem vídeo integrado"]},
+ {id:"i5-14600k", name:"Intel Core i5-14600K", price:1999, socket:"LGA1700", tdp:125, perf:86, igpu:true, igpuPerf:12, igpuName:"Intel UHD 770", specs:["14 núcleos / 20 threads","Socket LGA1700","125 W","Vídeo integrado UHD 770"]},
+ {id:"i7-14700k", name:"Intel Core i7-14700K", price:2799, socket:"LGA1700", tdp:125, perf:90, igpu:true, igpuPerf:12, igpuName:"Intel UHD 770", specs:["20 núcleos / 28 threads","Socket LGA1700","125 W","Vídeo integrado UHD 770"]},
+ {id:"u5-245k", name:"Intel Core Ultra 5 245K", price:2199, socket:"LGA1851", tdp:125, perf:88, igpu:true, igpuPerf:16, igpuName:"Intel Arc Graphics", specs:["14 núcleos / 14 threads","Socket LGA1851 · DDR5","125 W","Vídeo integrado Arc"]},
+ {id:"u7-265k", name:"Intel Core Ultra 7 265K", price:3199, socket:"LGA1851", tdp:125, perf:94, igpu:true, igpuPerf:16, igpuName:"Intel Arc Graphics", specs:["20 núcleos / 20 threads","Socket LGA1851 · DDR5","125 W","Vídeo integrado Arc"]}
+],
+mobo: [
+ {id:"a520m", name:"Placa-mãe A520M", price:449, socket:"AM4", ram:"DDR4", form:"mATX", formRank:2, pcie:3, vrm:1, specs:["Socket AM4","DDR4","Micro-ATX","PCIe 3.0"]},
+ {id:"b550m", name:"Placa-mãe B550M", price:749, socket:"AM4", ram:"DDR4", form:"mATX", formRank:2, pcie:4, vrm:2, specs:["Socket AM4","DDR4","Micro-ATX","PCIe 4.0"]},
+ {id:"b550-atx", name:"Placa-mãe B550 ATX Wi-Fi", price:899, socket:"AM4", ram:"DDR4", form:"ATX", formRank:3, pcie:4, vrm:2, specs:["Socket AM4","DDR4","ATX","PCIe 4.0","Wi-Fi"]},
+ {id:"a620m", name:"Placa-mãe A620M", price:799, socket:"AM5", ram:"DDR5", form:"mATX", formRank:2, pcie:4, vrm:1, specs:["Socket AM5","DDR5","Micro-ATX","PCIe 4.0"]},
+ {id:"b650m", name:"Placa-mãe B650M Wi-Fi", price:1099, socket:"AM5", ram:"DDR5", form:"mATX", formRank:2, pcie:4, vrm:2, specs:["Socket AM5","DDR5","Micro-ATX","PCIe 4.0","Wi-Fi"]},
+ {id:"b650e", name:"Placa-mãe B650E ATX Wi-Fi", price:1699, socket:"AM5", ram:"DDR5", form:"ATX", formRank:3, pcie:5, vrm:3, specs:["Socket AM5","DDR5","ATX","PCIe 5.0","Wi-Fi"]},
+ {id:"x670e", name:"Placa-mãe X670E ATX", price:2499, socket:"AM5", ram:"DDR5", form:"ATX", formRank:3, pcie:5, vrm:3, specs:["Socket AM5","DDR5","ATX","PCIe 5.0","Topo de linha"]},
+ {id:"h610m", name:"Placa-mãe H610M", price:549, socket:"LGA1700", ram:"DDR4", form:"mATX", formRank:2, pcie:4, vrm:1, specs:["Socket LGA1700","DDR4","Micro-ATX","PCIe 4.0"]},
+ {id:"b760m-d4", name:"Placa-mãe B760M DDR4", price:899, socket:"LGA1700", ram:"DDR4", form:"mATX", formRank:2, pcie:4, vrm:2, specs:["Socket LGA1700","DDR4","Micro-ATX","PCIe 4.0"]},
+ {id:"b760m-d5", name:"Placa-mãe B760M DDR5 Wi-Fi", price:999, socket:"LGA1700", ram:"DDR5", form:"mATX", formRank:2, pcie:4, vrm:2, specs:["Socket LGA1700","DDR5","Micro-ATX","PCIe 4.0","Wi-Fi"]},
+ {id:"z790", name:"Placa-mãe Z790 ATX DDR5 Wi-Fi", price:1899, socket:"LGA1700", ram:"DDR5", form:"ATX", formRank:3, pcie:5, vrm:3, specs:["Socket LGA1700","DDR5","ATX","PCIe 5.0","Overclock"]},
+ {id:"b860m", name:"Placa-mãe B860M Wi-Fi", price:1299, socket:"LGA1851", ram:"DDR5", form:"mATX", formRank:2, pcie:5, vrm:2, specs:["Socket LGA1851","DDR5","Micro-ATX","PCIe 5.0","Wi-Fi"]},
+ {id:"z890", name:"Placa-mãe Z890 ATX Wi-Fi", price:2599, socket:"LGA1851", ram:"DDR5", form:"ATX", formRank:3, pcie:5, vrm:3, specs:["Socket LGA1851","DDR5","ATX","PCIe 5.0","Overclock"]}
+],
+ram: [
+ {id:"d4-8-1", name:"8 GB DDR4 3200 (1 pente)", price:149, type:"DDR4", gb:8, sticks:1, specs:["DDR4 3200 MHz","1× 8 GB","Canal único"]},
+ {id:"d4-16-1", name:"16 GB DDR4 3200 (1 pente)", price:249, type:"DDR4", gb:16, sticks:1, specs:["DDR4 3200 MHz","1× 16 GB","Canal único"]},
+ {id:"d4-16-2", name:"16 GB DDR4 3200 (2× 8 GB)", price:279, type:"DDR4", gb:16, sticks:2, specs:["DDR4 3200 MHz","2× 8 GB","Dual channel"]},
+ {id:"d4-32-2", name:"32 GB DDR4 3600 (2× 16 GB)", price:549, type:"DDR4", gb:32, sticks:2, specs:["DDR4 3600 MHz","2× 16 GB","Dual channel"]},
+ {id:"d5-16-1", name:"16 GB DDR5 5200 (1 pente)", price:429, type:"DDR5", gb:16, sticks:1, specs:["DDR5 5200 MHz","1× 16 GB","Canal único"]},
+ {id:"d5-16-2", name:"16 GB DDR5 5200 (2× 8 GB)", price:449, type:"DDR5", gb:16, sticks:2, specs:["DDR5 5200 MHz","2× 8 GB","Dual channel"]},
+ {id:"d5-32-1", name:"32 GB DDR5 5600 (1 pente)", price:749, type:"DDR5", gb:32, sticks:1, specs:["DDR5 5600 MHz","1× 32 GB","Canal único"]},
+ {id:"d5-32-2", name:"32 GB DDR5 6000 (2× 16 GB)", price:799, type:"DDR5", gb:32, sticks:2, specs:["DDR5 6000 MHz","2× 16 GB","Dual channel","Ponto ideal AM5"]},
+ {id:"d5-64-2", name:"64 GB DDR5 6000 (2× 32 GB)", price:1499, type:"DDR5", gb:64, sticks:2, specs:["DDR5 6000 MHz","2× 32 GB","Dual channel"]}
+],
+gpu: [
+ {id:"gpu-none", name:"Sem placa dedicada (vídeo integrado)", price:0, perf:0, vram:0, len:0, tdp:0, recPsu:0, specs:["Usa o vídeo do processador","Para jogos leves e e-sports"]},
+ {id:"gtx1650", name:"GeForce GTX 1650 4 GB", price:999, perf:28, vram:4, len:229, tdp:75, recPsu:350, specs:["4 GB GDDR6","229 mm","75 W"]},
+ {id:"rx6600", name:"Radeon RX 6600 8 GB", price:1399, perf:48, vram:8, len:193, tdp:132, recPsu:500, specs:["8 GB GDDR6","193 mm","132 W","Rainha do 1080p"]},
+ {id:"rx7600", name:"Radeon RX 7600 8 GB", price:1699, perf:56, vram:8, len:240, tdp:165, recPsu:550, specs:["8 GB GDDR6","240 mm","165 W"]},
+ {id:"rtx4060", name:"GeForce RTX 4060 8 GB", price:1999, perf:58, vram:8, len:240, tdp:115, recPsu:550, specs:["8 GB GDDR6","240 mm","115 W","DLSS 3"]},
+ {id:"rx7700xt", name:"Radeon RX 7700 XT 12 GB", price:2799, perf:72, vram:12, len:267, tdp:245, recPsu:700, specs:["12 GB GDDR6","267 mm","245 W"]},
+ {id:"rtx4060ti16", name:"GeForce RTX 4060 Ti 16 GB", price:2899, perf:68, vram:16, len:240, tdp:160, recPsu:550, specs:["16 GB GDDR6","240 mm","160 W","DLSS 3"]},
+ {id:"rx7800xt", name:"Radeon RX 7800 XT 16 GB", price:3599, perf:80, vram:16, len:287, tdp:263, recPsu:700, specs:["16 GB GDDR6","287 mm","263 W","Forte em 1440p"]},
+ {id:"rtx4070s", name:"GeForce RTX 4070 SUPER 12 GB", price:4199, perf:84, vram:12, len:267, tdp:220, recPsu:650, specs:["12 GB GDDR6X","267 mm","220 W","DLSS 3.5"]},
+ {id:"rtx5070", name:"GeForce RTX 5070 12 GB", price:4499, perf:88, vram:12, len:251, tdp:250, recPsu:650, specs:["12 GB GDDR7","251 mm","250 W","DLSS 4"]},
+ {id:"rx9070xt", name:"Radeon RX 9070 XT 16 GB", price:4699, perf:96, vram:16, len:297, tdp:304, recPsu:750, specs:["16 GB GDDR6","297 mm","304 W","FSR 4"]},
+ {id:"rtx4070tis", name:"GeForce RTX 4070 Ti SUPER 16 GB", price:5499, perf:92, vram:16, len:305, tdp:285, recPsu:750, specs:["16 GB GDDR6X","305 mm","285 W","DLSS 3.5"]},
+ {id:"rx7900xtx", name:"Radeon RX 7900 XTX 24 GB", price:6499, perf:100, vram:24, len:287, tdp:355, recPsu:800, specs:["24 GB GDDR6","287 mm","355 W"]},
+ {id:"rtx4080s", name:"GeForce RTX 4080 SUPER 16 GB", price:7199, perf:104, vram:16, len:310, tdp:320, recPsu:850, specs:["16 GB GDDR6X","310 mm","320 W","DLSS 3.5"]},
+ {id:"rtx4090", name:"GeForce RTX 4090 24 GB", price:11999, perf:122, vram:24, len:336, tdp:450, recPsu:1000, specs:["24 GB GDDR6X","336 mm","450 W","DLSS 3.5"]}
+],
+ssd: [
+ {id:"ssd-sata500", name:"SSD SATA 500 GB", price:249, gen:0, gb:500, specs:["500 GB","SATA","~550 MB/s"]},
+ {id:"ssd-g4-500", name:"SSD NVMe Gen4 500 GB", price:329, gen:4, gb:500, specs:["500 GB","NVMe PCIe 4.0","~5.000 MB/s"]},
+ {id:"ssd-g3-1tb", name:"SSD NVMe Gen3 1 TB", price:399, gen:3, gb:1000, specs:["1 TB","NVMe PCIe 3.0","~3.500 MB/s"]},
+ {id:"ssd-g4-1tb", name:"SSD NVMe Gen4 1 TB", price:499, gen:4, gb:1000, specs:["1 TB","NVMe PCIe 4.0","~7.000 MB/s"]},
+ {id:"ssd-g4-2tb", name:"SSD NVMe Gen4 2 TB", price:899, gen:4, gb:2000, specs:["2 TB","NVMe PCIe 4.0","~7.300 MB/s"]},
+ {id:"ssd-g5-2tb", name:"SSD NVMe Gen5 2 TB", price:1499, gen:5, gb:2000, specs:["2 TB","NVMe PCIe 5.0","~12.000 MB/s"]},
+ {id:"ssd-g4-4tb", name:"SSD NVMe Gen4 4 TB", price:1699, gen:4, gb:4000, specs:["4 TB","NVMe PCIe 4.0","~7.300 MB/s"]}
+],
+psu: [
+ {id:"psu450", name:"Fonte 450 W 80 Plus Bronze", price:249, watts:450, specs:["450 W","80 Plus Bronze"]},
+ {id:"psu550", name:"Fonte 550 W 80 Plus Bronze", price:329, watts:550, specs:["550 W","80 Plus Bronze"]},
+ {id:"psu650", name:"Fonte 650 W 80 Plus Gold", price:499, watts:650, specs:["650 W","80 Plus Gold","Modular"]},
+ {id:"psu750", name:"Fonte 750 W 80 Plus Gold", price:599, watts:750, specs:["750 W","80 Plus Gold","Modular"]},
+ {id:"psu850", name:"Fonte 850 W 80 Plus Gold", price:749, watts:850, specs:["850 W","80 Plus Gold","Modular","ATX 3.0"]},
+ {id:"psu1000", name:"Fonte 1000 W 80 Plus Gold", price:999, watts:1000, specs:["1000 W","80 Plus Gold","Modular","ATX 3.0"]},
+ {id:"psu1200", name:"Fonte 1200 W 80 Plus Platinum", price:1499, watts:1200, specs:["1200 W","80 Plus Platinum","Modular","ATX 3.0"]}
+],
+case: [
+ {id:"case-eco", name:"Gabinete econômico Micro-ATX", price:199, maxForm:2, formLabel:"Micro-ATX", gpuMax:300, coolerMax:150, radMax:240, specs:["Até Micro-ATX","GPU até 300 mm","Cooler até 150 mm"]},
+ {id:"case-compacto", name:"Gabinete compacto Micro-ATX vidro", price:299, maxForm:2, formLabel:"Micro-ATX", gpuMax:320, coolerMax:155, radMax:240, specs:["Até Micro-ATX","GPU até 320 mm","Cooler até 155 mm","Vidro temperado"]},
+ {id:"case-mid", name:"Gabinete Mid Tower ATX airflow", price:449, maxForm:3, formLabel:"ATX", gpuMax:400, coolerMax:170, radMax:360, specs:["Até ATX","GPU até 400 mm","Cooler até 170 mm","Frente em mesh"]},
+ {id:"case-aquario", name:"Gabinete aquário ATX panorâmico", price:599, maxForm:3, formLabel:"ATX", gpuMax:420, coolerMax:165, radMax:360, specs:["Até ATX","GPU até 420 mm","Cooler até 165 mm","Vidro panorâmico"]},
+ {id:"case-mini", name:"Gabinete Mini-ITX compacto", price:549, maxForm:1, formLabel:"Mini-ITX", gpuMax:240, coolerMax:70, radMax:120, specs:["Só Mini-ITX","GPU até 240 mm","Cooler até 70 mm"]},
+ {id:"case-full", name:"Gabinete Full Tower ATX", price:899, maxForm:3, formLabel:"ATX", gpuMax:450, coolerMax:190, radMax:420, specs:["Até ATX / E-ATX","GPU até 450 mm","Cooler até 190 mm"]}
+],
+cooler: [
+ {id:"cooler-box", name:"Cooler padrão (box / básico)", price:0, sockets:["AM4","AM5","LGA1700","LGA1851"], h:70, cap:95, rad:0, specs:["Incluso ou básico","70 mm de altura","Até ~95 W"]},
+ {id:"cooler-low", name:"Cooler low profile ITX", price:249, sockets:["AM4","AM5","LGA1700","LGA1851"], h:47, cap:95, rad:0, specs:["47 mm de altura","Para gabinetes mini","Até ~95 W"]},
+ {id:"cooler-tower", name:"Air cooler torre 120 mm", price:149, sockets:["AM4","AM5","LGA1700","LGA1851"], h:155, cap:180, rad:0, specs:["155 mm de altura","4 heatpipes","Até ~180 W"]},
+ {id:"cooler-dual", name:"Air cooler dual tower", price:299, sockets:["AM4","AM5","LGA1700","LGA1851"], h:160, cap:250, rad:0, specs:["160 mm de altura","6 heatpipes","Até ~250 W"]},
+ {id:"cooler-w240", name:"Water cooler 240 mm", price:399, sockets:["AM4","AM5","LGA1700","LGA1851"], h:55, cap:280, rad:240, specs:["Radiador 240 mm","Até ~280 W"]},
+ {id:"cooler-w360", name:"Water cooler 360 mm", price:599, sockets:["AM4","AM5","LGA1700","LGA1851"], h:55, cap:320, rad:360, specs:["Radiador 360 mm","Até ~320 W"]}
+]
+};
+
+var CATS = [
+ {key:"cpu", label:"Processador", icon:'<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>'},
+ {key:"mobo", label:"Placa-mãe", icon:'<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="5" height="5"/><path d="M16 7h2M16 11h2M7 16h10M7 19h6"/>'},
+ {key:"ram", label:"Memória RAM", icon:'<rect x="2" y="8" width="20" height="7" rx="1.5"/><path d="M6 8v7M10 8v7M14 8v7M18 8v7M5 18v2M9 18v2M13 18v2M17 18v2"/>'},
+ {key:"gpu", label:"Placa de vídeo", icon:'<rect x="2" y="7" width="20" height="10" rx="2"/><circle cx="8.5" cy="12" r="2.6"/><path d="M15 10.5h4M15 13.5h4M5 17v3M9 17v3"/>'},
+ {key:"ssd", label:"SSD / Armazenamento", icon:'<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 11h6M7 14h4"/><circle cx="17.5" cy="12" r="1"/>'},
+ {key:"psu", label:"Fonte", icon:'<path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/>'},
+ {key:"case", label:"Gabinete", icon:'<rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M6 8h12M9.5 18.5h5"/>'},
+ {key:"cooler", label:"Cooler do processador", icon:'<circle cx="12" cy="12" r="2.2"/><path d="M12 9.8c.4-3 2-5 4.5-5.6-.3 2.8-1.9 4.8-4.5 5.6zM14.2 12c3 .4 5 2 5.6 4.5-2.8-.3-4.8-1.9-5.6-4.5zM12 14.2c-.4 3-2 5-4.5 5.6.3-2.8 1.9-4.8 4.5-5.6zM9.8 12c-3-.4-5-2-5.6-4.5 2.8.3 4.8 1.9 5.6 4.5z"/>'}
+];
+
+var PRESETS = [
+ {id:"custo", tag:"Custo-benefício", name:"1080p sem gastar muito", desc:"Ryzen 5 5600 + RX 6600: o combo queridinho para Full HD em jogos competitivos e AAA no médio/alto.",
+  build:{cpu:"r5-5600",mobo:"b550m",ram:"d4-16-2",gpu:"rx6600",ssd:"ssd-g4-1tb",psu:"psu550",case:"case-compacto",cooler:"cooler-tower"}},
+ {id:"equilibrado", tag:"Equilibrado", name:"1440p com folga", desc:"Ryzen 5 7600 + RX 7800 XT e 32 GB DDR5: plataforma AM5 com caminho de upgrade e fôlego para anos.",
+  build:{cpu:"r5-7600",mobo:"b650m",ram:"d5-32-2",gpu:"rx7800xt",ssd:"ssd-g4-2tb",psu:"psu750",case:"case-mid",cooler:"cooler-dual"}},
+ {id:"ultra", tag:"Ultra", name:"4K sem pedir licença", desc:"Ryzen 7 9800X3D + RTX 4080 SUPER, 64 GB e water cooler: o teto do que faz sentido montar hoje.",
+  build:{cpu:"r7-9800x3d",mobo:"x670e",ram:"d5-64-2",gpu:"rtx4080s",ssd:"ssd-g5-2tb",psu:"psu1000",case:"case-aquario",cooler:"cooler-w360"}}
+];
+
+/* ref = FPS aprox. em 1080p alto com GPU de índice 60; cpuCap = teto com CPU de índice 75
+   Os 16 abaixo têm calibração própria; o restante do catálogo (GAME_GROUPS) é estimado
+   por classe de exigência — gênero, época e reputação de otimização — com variação por título. */
+var GAMES_CURATED = [
+ {id:"valorant", name:"Valorant", genre:"FPS competitivo", ref:400, cpuCap:520, vram:2, ramRec:8, res:[1,.86,.68], ultra:.72, note:"Levíssimo: quem manda é o processador e o monitor."},
+ {id:"cs2", name:"Counter-Strike 2", genre:"FPS competitivo", ref:285, cpuCap:360, vram:4, ramRec:16, res:[1,.82,.62], ultra:.66, note:"Muito sensível a CPU e memória em dual channel."},
+ {id:"apex", name:"Apex Legends", genre:"Battle royale", ref:180, cpuCap:250, vram:6, ramRec:16, res:[1,.8,.6], ultra:.62},
+ {id:"fortnite", name:"Fortnite", genre:"Battle royale", ref:142, cpuCap:210, vram:6, ramRec:16, res:[1,.78,.58], ultra:.5, note:"No modo Desempenho roda bem mais leve que o estimado aqui."},
+ {id:"warzone", name:"Call of Duty: Warzone", genre:"Battle royale", ref:108, cpuCap:165, vram:8, ramRec:16, res:[1,.75,.54], ultra:.55, note:"Adora VRAM e RAM: 32 GB ajuda nos 1% lows."},
+ {id:"gtav", name:"GTA V", genre:"Mundo aberto", ref:128, cpuCap:155, vram:6, ramRec:16, res:[1,.76,.56], ultra:.6},
+ {id:"witcher3", name:"The Witcher 3 (Next Gen)", genre:"RPG", ref:90, cpuCap:145, vram:8, ramRec:16, res:[1,.72,.48], ultra:.45, note:"Estimativa sem ray tracing; com RT, caia um degrau."},
+ {id:"elden", name:"Elden Ring", genre:"Soulslike", ref:74, cpuCap:92, vram:8, ramRec:16, res:[1,.8,.62], ultra:.7, cap60:true, note:"O jogo trava em 60 FPS no PC, independente do hardware."},
+ {id:"bg3", name:"Baldur's Gate 3", genre:"RPG", ref:84, cpuCap:125, vram:8, ramRec:16, res:[1,.74,.52], ultra:.55, note:"Cidades cheias pesam no processador."},
+ {id:"hogwarts", name:"Hogwarts Legacy", genre:"Mundo aberto", ref:68, cpuCap:112, vram:10, ramRec:32, res:[1,.72,.48], ultra:.42, note:"Um dos que mais pede VRAM e RAM."},
+ {id:"rdr2", name:"Red Dead Redemption 2", genre:"Mundo aberto", ref:74, cpuCap:135, vram:8, ramRec:16, res:[1,.72,.48], ultra:.48},
+ {id:"cyberpunk", name:"Cyberpunk 2077", genre:"RPG / ação", ref:82, cpuCap:122, vram:10, ramRec:16, res:[1,.72,.48], ultra:.44, note:"Sem ray tracing. Com DLSS/FSR Quality, some ~35–50% de FPS."},
+ {id:"starfield", name:"Starfield", genre:"RPG espacial", ref:50, cpuCap:92, vram:10, ramRec:32, res:[1,.74,.52], ultra:.55, note:"Pesado nos dois lados: CPU e GPU."},
+ {id:"alanwake2", name:"Alan Wake 2", genre:"Terror / ação", ref:54, cpuCap:112, vram:10, ramRec:16, res:[1,.7,.46], ultra:.4, note:"Exige placa com mesh shaders; upscaling é quase obrigatório."},
+ {id:"flightsim", name:"Flight Simulator 2024", genre:"Simulador", ref:55, cpuCap:74, vram:10, ramRec:32, res:[1,.82,.64], ultra:.6, note:"O teto é do processador e da RAM, não da placa."},
+ {id:"minecraft", name:"Minecraft (com shaders)", genre:"Sandbox", ref:80, cpuCap:170, vram:6, ramRec:16, res:[1,.74,.52], ultra:.45, note:"Varia muito conforme o pacote de shaders."}
+];
+
+/* Classes de exigência dos jogos adicionados: mesmos parâmetros do modelo (ref/cpuCap/vram/ramRec/res/ultra) */
+var GAME_CLASSES = {
+  leve:    {ref:400, cpuCap:500, vram:2,  ramRec:8,  res:[1,.92,.78], ultra:.85},
+  esport:  {ref:320, cpuCap:420, vram:4,  ramRec:16, res:[1,.86,.70], ultra:.72},
+  indie:   {ref:210, cpuCap:300, vram:3,  ramRec:8,  res:[1,.88,.74], ultra:.78},
+  indie3d: {ref:160, cpuCap:225, vram:5,  ramRec:16, res:[1,.80,.62], ultra:.62},
+  antigo:  {ref:170, cpuCap:215, vram:4,  ramRec:8,  res:[1,.82,.64], ultra:.66},
+  medio:   {ref:122, cpuCap:172, vram:6,  ramRec:16, res:[1,.77,.58], ultra:.56},
+  aaa:     {ref:90,  cpuCap:136, vram:8,  ramRec:16, res:[1,.73,.50], ultra:.47},
+  pesado:  {ref:64,  cpuCap:110, vram:10, ramRec:16, res:[1,.71,.47], ultra:.42},
+  ultra:   {ref:48,  cpuCap:96,  vram:12, ramRec:32, res:[1,.70,.45], ultra:.38},
+  cpu:     {ref:102, cpuCap:106, vram:5,  ramRec:16, res:[1,.90,.78], ultra:.70},
+  sim:     {ref:70,  cpuCap:80,  vram:8,  ramRec:32, res:[1,.82,.64], ultra:.58},
+  mmo:     {ref:115, cpuCap:132, vram:6,  ramRec:16, res:[1,.80,.62], ultra:.55},
+  survival:{ref:74,  cpuCap:96,  vram:8,  ramRec:16, res:[1,.75,.55], ultra:.50},
+  corrida: {ref:135, cpuCap:182, vram:7,  ramRec:16, res:[1,.78,.58], ultra:.54},
+  luta:    {ref:150, cpuCap:210, vram:6,  ramRec:16, res:[1,.82,.66], ultra:.62, cap60:true}
+};
+
+var GAME_GROUPS = [
+ ["Competitivo", "leve", "League of Legends|Dota 2|Rocket League|Team Fortress 2|Brawlhalla|Fall Guys|Among Us|Roblox|Smite|Garry's Mod|Left 4 Dead 2|CrossFire"],
+ ["Competitivo", "esport", "Overwatch 2|Tom Clancy's Rainbow Six Siege|Deadlock|Marvel Rivals|The Finals|Delta Force|Halo Infinite|Destiny 2|Dead by Daylight|Naraka: Bladepoint"],
+ ["Tiro", "medio", "PUBG: Battlegrounds|Battlefield 2042|Battlefield V|Battlefield 1|Call of Duty: Modern Warfare II|Call of Duty: Modern Warfare III|Call of Duty: Black Ops 6|Call of Duty: Black Ops Cold War|Halo: The Master Chief Collection|Titanfall 2|DOOM (2016)|DOOM Eternal|Wolfenstein II: The New Colossus|Borderlands 3|Borderlands 2|Tiny Tina's Wonderlands|World War Z|PAYDAY 2|Deep Rock Galactic|Warhammer: Vermintide 2|Insurgency: Sandstorm|Hunt: Showdown 1896"],
+ ["Tiro", "pesado", "Battlefield 6|Call of Duty: Black Ops 7|Borderlands 4|DOOM: The Dark Ages|ARC Raiders|Helldivers 2|Warhammer 40,000: Darktide|Ready or Not|Squad|Arma 3|Escape from Tarkov"],
+ ["Sobrevivência", "survival", "Rust|ARK: Survival Evolved|DayZ|Valheim|The Forest|Sons of the Forest|Green Hell|Raft|Grounded|7 Days to Die|Project Zomboid|The Long Dark|Enshrouded|V Rising|Once Human|Dune: Awakening|Conan Exiles"],
+ ["Sobrevivência", "medio", "Palworld|No Man's Sky|Subnautica|Subnautica: Below Zero"],
+ ["Sobrevivência", "ultra", "ARK: Survival Ascended|S.T.A.L.K.E.R. 2: Heart of Chornobyl"],
+ ["MMO e online", "mmo", "Honkai: Star Rail|Zenless Zone Zero|Wuthering Waves|Black Desert|Lost Ark|New World: Aeternum|Final Fantasy XIV Online|World of Warcraft|Guild Wars 2|The Elder Scrolls Online|Old School RuneScape|EVE Online|Warframe|The First Descendant|Sea of Thieves|Fallout 76|Throne and Liberty|War Thunder|World of Tanks"],
+ ["MMO e online", "mmo", "Genshin Impact", "cap60"],
+ ["Ação e aventura", "aaa", "God of War|God of War Ragnarök|Marvel's Spider-Man Remastered|Marvel's Spider-Man: Miles Morales|Uncharted: Legacy of Thieves Collection|Ghost of Tsushima Director's Cut|Days Gone|Death Stranding Director's Cut|Detroit: Become Human|Control Ultimate Edition|Shadow of the Tomb Raider|Rise of the Tomb Raider|Devil May Cry 5|Metal Gear Solid V: The Phantom Pain|Hitman World of Assassination|Sniper Elite 5|Just Cause 4|Mafia: Definitive Edition|Returnal|Warhammer 40,000: Space Marine 2|Star Wars Jedi: Fallen Order|Avatar: Frontiers of Pandora"],
+ ["Ação e aventura", "pesado", "Marvel's Spider-Man 2|The Last of Us Part I|The Last of Us Part II Remastered|Indiana Jones and the Great Circle|Star Wars Outlaws|Ratchet & Clank: Rift Apart|Star Wars Jedi: Survivor|Black Myth: Wukong|Stellar Blade|Wuchang: Fallen Feathers|The Callisto Protocol"],
+ ["Ação e aventura", "medio", "Tomb Raider (2013)|Just Cause 3|Mad Max|Sleeping Dogs: Definitive Edition|Mafia II: Definitive Edition|LEGO Star Wars: The Skywalker Saga|Crash Bandicoot 4: It's About Time|Sonic Frontiers|Sonic X Shadow Generations|Prince of Persia: The Lost Crown|Stray"],
+ ["Mundo aberto", "aaa", "Horizon Zero Dawn Remastered|Assassin's Creed Valhalla|Assassin's Creed Odyssey|Assassin's Creed Mirage|Far Cry 6|Far Cry 5|Watch Dogs 2|Watch Dogs: Legion|Tom Clancy's Ghost Recon Wildlands|Tom Clancy's The Division 2|Dying Light 2 Stay Human|Dead Island 2|Metro Exodus|Red Dead Redemption"],
+ ["Mundo aberto", "pesado", "Horizon Forbidden West Complete Edition|Assassin's Creed Shadows|Dying Light: The Beast"],
+ ["Mundo aberto", "medio", "Far Cry 4|Dying Light|Grand Theft Auto: The Trilogy – The Definitive Edition"],
+ ["RPG", "aaa", "Armored Core VI: Fires of Rubicon|Lies of P|Lords of the Fallen|Nioh 2|Final Fantasy VII Remake Intergrade|Persona 5 Royal|Persona 3 Reload|Metaphor: ReFantazio|Like a Dragon: Infinite Wealth|Like a Dragon: Pirate Yakuza in Hawaii|Lost Judgment|Diablo IV|Path of Exile 2|The Elder Scrolls V: Skyrim Special Edition|Dragon Age: The Veilguard|Monster Hunter World|Monster Hunter Rise|Tales of Arise|Granblue Fantasy: Relink|Avowed|Kingdom Come: Deliverance|Clair Obscur: Expedition 33"],
+ ["RPG", "pesado", "Final Fantasy VII Rebirth|The Elder Scrolls IV: Oblivion Remastered|Kingdom Come: Deliverance II"],
+ ["RPG", "ultra", "Final Fantasy XVI|Monster Hunter Wilds|Dragon's Dogma 2"],
+ ["RPG", "medio", "Sekiro: Shadows Die Twice|Dark Souls III|Dark Souls: Remastered|Dark Souls II: Scholar of the First Sin", "cap60"],
+ ["RPG", "medio", "Final Fantasy XV|Yakuza: Like a Dragon|Diablo II: Resurrected|Path of Exile|Fallout 4|The Outer Worlds|Dragon Age: Inquisition|Mass Effect Legendary Edition|Code Vein|Ni no Kuni Remastered|Dragon Quest XI S: Echoes of an Elusive Age|Remnant II"],
+ ["RPG", "cpu", "Divinity: Original Sin 2|Pathfinder: Wrath of the Righteous|Pillars of Eternity II: Deadfire|Wasteland 3|Grim Dawn|Last Epoch"],
+ ["Terror", "aaa", "Resident Evil 4|Resident Evil Village|Resident Evil 7: Biohazard|Resident Evil 3|Resident Evil 2|Dead Space (2023)|Silent Hill 2|Alan Wake Remastered|The Evil Within 2|Alien: Isolation"],
+ ["Terror", "pesado", "Cronos: The New Dawn|Silent Hill f"],
+ ["Terror", "indie3d", "Outlast|The Outlast Trials|Amnesia: The Bunker|SOMA|Little Nightmares|Little Nightmares II|Phasmophobia|Lethal Company|Content Warning|R.E.P.O.|PEAK"],
+ ["Terror", "indie", "Signalis|Buckshot Roulette|Inside|Limbo"],
+ ["Estratégia", "cpu", "Civilization VI|Civilization V|Civilization VII|Age of Empires IV|Age of Empires II: Definitive Edition|Age of Mythology: Retold|Total War: WARHAMMER III|Total War: WARHAMMER II|Total War: Three Kingdoms|Crusader Kings III|Europa Universalis IV|Hearts of Iron IV|Stellaris|XCOM 2|Command & Conquer Remastered Collection|StarCraft: Remastered|Company of Heroes 3|WARNO|Frostpunk|Frostpunk 2|Anno 1800|Anno 117: Pax Romana|Football Manager 26"],
+ ["Simulação", "cpu", "Cities: Skylines|RimWorld|Factorio|Oxygen Not Included|Don't Starve Together|Planet Coaster 2|Planet Zoo|Jurassic World Evolution 3|Two Point Hospital|Two Point Museum|The Sims 4|The Sims 3|Kerbal Space Program|Satisfactory"],
+ ["Simulação", "ultra", "Cities: Skylines II"],
+ ["Simulação", "medio", "Euro Truck Simulator 2|American Truck Simulator|Farming Simulator 25|Farming Simulator 22|Car Mechanic Simulator 2021|SnowRunner"],
+ ["Simulação", "sim", "Microsoft Flight Simulator (2020)|Train Sim World 5|BeamNG.drive"],
+ ["Simulação", "indie3d", "PowerWash Simulator|House Flipper|House Flipper 2|PC Building Simulator 2|Supermarket Simulator|Schedule I|Gas Station Simulator"],
+ ["Corrida e esporte", "corrida", "Forza Horizon 5|Forza Horizon 4|Forza Motorsport|F1 25|F1 24|F1 23|EA Sports WRC|DiRT Rally 2.0|GRID Legends|Need for Speed Heat|Need for Speed Unbound|The Crew Motorfest|Burnout Paradise Remastered|Assetto Corsa|Assetto Corsa Competizione|Assetto Corsa EVO|iRacing|Automobilista 2|Art of Rally|Wreckfest|MotoGP 24"],
+ ["Corrida e esporte", "indie3d", "EA Sports FC 26|EA Sports FC 25|eFootball|NBA 2K25|Madden NFL 25|Tony Hawk's Pro Skater 1 + 2|Tony Hawk's Pro Skater 3 + 4|Riders Republic|Descenders"],
+ ["Luta", "luta", "Street Fighter 6|Street Fighter V|Tekken 8|Tekken 7|Mortal Kombat 1|Mortal Kombat 11|Guilty Gear -Strive-|Dragon Ball FighterZ|Dragon Ball: Sparking! Zero|Dragon Ball Xenoverse 2|Injustice 2|Skullgirls 2nd Encore|Granblue Fantasy Versus: Rising|The King of Fighters XV|Naruto Shippuden: Ultimate Ninja Storm 4|Naruto x Boruto Ultimate Ninja Storm Connections|Demon Slayer: The Hinokami Chronicles"],
+ ["Luta", "medio", "For Honor|Chivalry 2|Mordhau"],
+ ["Indie", "indie", "Hades|Hades II|Hollow Knight|Hollow Knight: Silksong|Celeste|Stardew Valley|Terraria|Undertale|Deltarune|Cuphead|Ori and the Blind Forest: Definitive Edition|Ori and the Will of the Wisps|Dead Cells|Slay the Spire|Balatro|Vampire Survivors|The Binding of Isaac: Rebirth|Enter the Gungeon|Hotline Miami|Hotline Miami 2: Wrong Number|Katana ZERO|Pizza Tower|Shovel Knight: Treasure Trove|Blasphemous|Blasphemous 2|Tunic|Super Meat Boy|Spelunky|Spelunky 2|FTL: Faster Than Light|Into the Breach|Papers, Please|Return of the Obra Dinn|Dave the Diver|Dredge|Spiritfarer|GRIS|Cult of the Lamb|Inscryption|Darkest Dungeon|Darkest Dungeon II|Brotato|Blue Prince|Animal Well|Sea of Stars|CrossCode|Omori|Disco Elysium|Firewatch|What Remains of Edith Finch|The Stanley Parable: Ultra Deluxe|Life is Strange|Life is Strange 2|Life is Strange: True Colors|The Wolf Among Us|The Walking Dead: The Telltale Definitive Series|Journey|ABZÛ|PlateUp!"],
+ ["Indie", "indie3d", "Risk of Rain 2|Neon White|Outer Wilds|Deep Rock Galactic: Survivor|Soulstone Survivors|Human Fall Flat|Gang Beasts|Overcooked! 2|It Takes Two|Split Fiction|A Way Out|VRChat|Beat Saber|Half-Life: Alyx"],
+ ["Plataforma e puzzle", "antigo", "Portal|Portal 2|The Talos Principle 2|The Witness|Baba Is You|Cocoon|Crash Bandicoot N. Sane Trilogy|Spyro Reignited Trilogy|Sonic Mania|LEGO Marvel Super Heroes|LEGO Harry Potter Collection"],
+ ["Clássicos", "antigo", "Half-Life|Half-Life 2|Black Mesa|Deus Ex|Deus Ex: Human Revolution|System Shock (2023)|Hitman: Blood Money|Crysis Remastered|BioShock Remastered|BioShock Infinite|Dragon Age: Origins|Star Wars: Knights of the Old Republic|Fallout 3|Fallout: New Vegas|The Elder Scrolls III: Morrowind|Baldur's Gate: Enhanced Edition|Baldur's Gate II: Enhanced Edition|Planescape: Torment Enhanced Edition|Chrono Trigger|Final Fantasy VII|Final Fantasy VIII Remastered|Final Fantasy IX|Final Fantasy X/X-2 HD Remaster|Final Fantasy XII: The Zodiac Age|Persona 4 Golden|Yakuza 0|Resident Evil HD Remaster|Resident Evil 5|Resident Evil Revelations|Devil May Cry HD Collection|Bayonetta|Metal Gear Rising: Revengeance|Metal Gear Solid: Master Collection Vol. 1|Dead Space 2|Max Payne|Max Payne 3|L.A. Noire|Bully: Scholarship Edition|Grand Theft Auto IV|Far Cry 3|Assassin's Creed II|Assassin's Creed Brotherhood|Assassin's Creed III Remastered|Assassin's Creed IV: Black Flag|Assassin's Creed Syndicate|The Witcher|The Witcher 2: Assassins of Kings|Metro 2033 Redux|S.T.A.L.K.E.R.: Shadow of Chernobyl|Wolfenstein: The New Order|Prey (2017)|Dishonored|Dishonored 2|The Evil Within|DOOM II|Quake|Quake II Remastered"],
+];
+
+var CURATED_GENRES = {valorant:"Competitivo", cs2:"Competitivo", apex:"Tiro", fortnite:"Competitivo",
+  warzone:"Tiro", gtav:"Mundo aberto", witcher3:"RPG", elden:"RPG", bg3:"RPG", hogwarts:"Mundo aberto",
+  rdr2:"Mundo aberto", cyberpunk:"RPG", starfield:"RPG", alanwake2:"Terror", flightsim:"Simulação",
+  minecraft:"Sobrevivência"};
+GAMES_CURATED.forEach(function(g){ if(CURATED_GENRES[g.id]) g.genre = CURATED_GENRES[g.id]; });
+
+function gameHash(s){
+  var h = 0;
+  for(var i=0;i<s.length;i++){ h = ((h*31) + s.charCodeAt(i)) >>> 0; }
+  return h;
+}
+var GAMES = GAMES_CURATED.concat((function(){
+  var out = [];
+  GAME_GROUPS.forEach(function(gr){
+    var genre = gr[0], cls = GAME_CLASSES[gr[1]], cap = gr[3] === "cap60" || !!cls.cap60;
+    gr[2].split("|").forEach(function(name){
+      var h = gameHash(name);
+      var jRef = 0.88 + (h % 27) / 100;          /* 0,88–1,14: variação por título dentro da classe */
+      var jCpu = 0.90 + ((h >> 5) % 21) / 100;   /* 0,90–1,10 */
+      out.push({
+        id: "g-" + norm(name).replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,""),
+        name: name, genre: genre,
+        ref: Math.round(cls.ref * jRef), cpuCap: Math.round(cls.cpuCap * jCpu),
+        vram: cls.vram, ramRec: cls.ramRec, res: cls.res, ultra: cls.ultra,
+        cap60: cap || undefined,
+        note: "Estimativa por classe de exigência — gênero, época e reputação de otimização —, não um benchmark individual deste título. Use a faixa como referência para decidir a compra."
+      });
+    });
+  });
+  return out;
+})());
+
+/* ================= Estado ================= */
+var state = {
+  sel: Object.assign({}, PRESETS[1].build),
+  open: "cpu",
+  search: {}, sort: {}, hideIncompat: {},
+  game: "cyberpunk", res: 1,
+  gameQuery: "", gameGenre: "", gameLimit: 48
+};
+
+function byId(cat, id){ return CATALOG[cat].filter(function(i){return i.id===id;})[0] || null; }
+function sel(cat){ return state.sel[cat] ? byId(cat, state.sel[cat]) : null; }
+function fmt(v){ return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0}); }
+function norm(s){ return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+
+function storeLinks(item){
+  var q = encodeURIComponent(item.name.replace(/Placa-mãe |Memória |Fonte |Gabinete |Cooler |SSD |Air cooler |Water cooler /g,"").trim() || item.name);
+  return '<span class="stores">'
+    + '<a class="store" target="_blank" rel="noopener" href="https://www.kabum.com.br/busca/' + q + '">KaBuM ↗</a>'
+    + '<a class="store" target="_blank" rel="noopener" href="https://www.pichau.com.br/search?q=' + q + '">Pichau ↗</a>'
+    + '<a class="store" target="_blank" rel="noopener" href="https://www.terabyteshop.com.br/busca?str=' + q + '">Terabyte ↗</a>'
+    + '</span>';
+}
+
+/* ================= Consumo / fonte ================= */
+function loadWatts(){
+  var cpu = sel("cpu"), gpu = sel("gpu");
+  if(!cpu) return null;
+  var gpuW = (gpu && gpu.id !== "gpu-none") ? gpu.tdp : 15;
+  return cpu.tdp + gpuW + 75; /* placa-mãe, RAM, SSD, fans */
+}
+function recommendedPsu(){
+  var load = loadWatts(), gpu = sel("gpu");
+  if(load === null) return null;
+  var byLoad = Math.ceil(load * 1.4 / 50) * 50;
+  return Math.max(byLoad, (gpu && gpu.recPsu) || 0);
+}
+
+/* ================= Incompatibilidade de um item vs. seleção atual ================= */
+function incompatReason(cat, item){
+  var cpu=sel("cpu"), mobo=sel("mobo"), ram=sel("ram"), gpu=sel("gpu"),
+      psu=sel("psu"), cs=sel("case"), cooler=sel("cooler");
+  if(cat==="cpu"){
+    if(mobo && item.socket!==mobo.socket) return "Socket "+item.socket+" ≠ placa "+mobo.socket;
+    if(cooler && cooler.sockets.indexOf(item.socket)<0) return "Cooler não serve no "+item.socket;
+    if(cooler && cooler.cap < item.tdp) return "Cooler fraco p/ "+item.tdp+" W";
+  }
+  if(cat==="mobo"){
+    if(cpu && item.socket!==cpu.socket) return "Socket "+item.socket+" ≠ CPU "+cpu.socket;
+    if(ram && item.ram!==ram.type) return "Pede "+item.ram+", RAM é "+ram.type;
+    if(cs && item.formRank>cs.maxForm) return item.form+" não cabe no gabinete "+cs.formLabel;
+  }
+  if(cat==="ram"){
+    if(mobo && item.type!==mobo.ram) return "Placa pede "+mobo.ram;
+  }
+  if(cat==="gpu"){
+    if(item.id!=="gpu-none" && cs && item.len>cs.gpuMax) return item.len+" mm > "+cs.gpuMax+" mm do gabinete";
+    if(item.id==="gpu-none" && cpu && !cpu.igpu) return "CPU sem vídeo integrado";
+    if(item.id!=="gpu-none" && psu && cpu){
+      var load = cpu.tdp + item.tdp + 75;
+      if(psu.watts < load*1.05) return "Fonte atual de "+psu.watts+" W é insuficiente";
+    }
+  }
+  if(cat==="psu"){
+    var l = loadWatts();
+    if(l!==null && item.watts < l*1.05) return "Abaixo do consumo estimado ("+l+" W)";
+  }
+  if(cat==="case"){
+    if(mobo && mobo.formRank>item.maxForm) return "Não aceita placa "+mobo.form;
+    if(gpu && gpu.id!=="gpu-none" && gpu.len>item.gpuMax) return "GPU de "+gpu.len+" mm não cabe";
+    if(cooler && cooler.h>item.coolerMax) return "Cooler de "+cooler.h+" mm não cabe";
+    if(cooler && cooler.rad>item.radMax) return "Sem espaço p/ radiador "+cooler.rad+" mm";
+  }
+  if(cat==="cooler"){
+    if(cpu && item.sockets.indexOf(cpu.socket)<0) return "Não serve no socket "+cpu.socket;
+    if(cs && item.h>cs.coolerMax) return item.h+" mm > "+cs.coolerMax+" mm do gabinete";
+    if(cs && item.rad>cs.radMax) return "Radiador "+item.rad+" mm não cabe";
+    if(cpu && item.cap<cpu.tdp) return "Aguenta ~"+item.cap+" W, CPU pede "+cpu.tdp+" W";
+  }
+  return null;
+}
+
+/* ================= Checagens completas ================= */
+function runChecks(){
+  var cpu=sel("cpu"), mobo=sel("mobo"), ram=sel("ram"), gpu=sel("gpu"), ssd=sel("ssd"),
+      psu=sel("psu"), cs=sel("case"), cooler=sel("cooler");
+  var checks=[], missing=[];
+  CATS.forEach(function(c){ if(!sel(c.key)) missing.push(c.label); });
+  if(missing.length) checks.push({lv:"warn", html:"<b>Falta escolher:</b> "+missing.join(", ")+"."});
+
+  if(cpu && mobo){
+    if(cpu.socket===mobo.socket) checks.push({lv:"ok", html:"<b>Socket:</b> "+cpu.socket+" nos dois — processador encaixa na placa-mãe."});
+    else checks.push({lv:"err", html:"<b>Socket incompatível:</b> processador "+cpu.socket+" não entra em placa "+mobo.socket+"."});
+    if(mobo.vrm===1 && cpu.tdp>=105) checks.push({lv:"warn", html:"<b>Placa de entrada</b> com processador de "+cpu.tdp+" W: pode limitar o desempenho em uso prolongado (VRM simples)."});
+  }
+  if(mobo && ram){
+    if(mobo.ram===ram.type) checks.push({lv:"ok", html:"<b>Memória:</b> placa e RAM são "+ram.type+"."});
+    else checks.push({lv:"err", html:"<b>Memória incompatível:</b> a placa pede "+mobo.ram+" e a RAM escolhida é "+ram.type+"."});
+  }
+  if(ram){
+    if(ram.sticks===1) checks.push({lv:"warn", html:"<b>Canal único:</b> 1 pente de RAM derruba o desempenho, principalmente em e-sports e com vídeo integrado. Prefira 2 pentes."});
+    if(ram.gb<16) checks.push({lv:"warn", html:"<b>Pouca RAM:</b> "+ram.gb+" GB já aperta em jogos atuais; 16 GB é o mínimo confortável."});
+    if(ram.sticks===2 && ram.gb>=16) checks.push({lv:"ok", html:"<b>RAM:</b> "+ram.gb+" GB em dual channel — configuração saudável."});
+  }
+  if(mobo && cs){
+    if(mobo.formRank<=cs.maxForm) checks.push({lv:"ok", html:"<b>Formato:</b> placa "+mobo.form+" cabe no gabinete (até "+cs.formLabel+")."});
+    else checks.push({lv:"err", html:"<b>Formato incompatível:</b> placa "+mobo.form+" não cabe em gabinete "+cs.formLabel+"."});
+  }
+  if(gpu && gpu.id!=="gpu-none" && cs){
+    if(gpu.len<=cs.gpuMax) checks.push({lv:"ok", html:"<b>Placa de vídeo:</b> "+gpu.len+" mm, gabinete aceita até "+cs.gpuMax+" mm."});
+    else checks.push({lv:"err", html:"<b>Placa de vídeo grande demais:</b> "+gpu.len+" mm contra "+cs.gpuMax+" mm do gabinete."});
+  }
+  if(gpu && gpu.id==="gpu-none" && cpu){
+    if(cpu.igpu) checks.push({lv:"warn", html:"<b>Sem placa dedicada:</b> vai usar o "+cpu.igpuName+" do processador — ok para e-sports e jogos leves."});
+    else checks.push({lv:"err", html:"<b>Sem vídeo:</b> o processador não tem vídeo integrado e não há placa dedicada — o PC não dá imagem."});
+  }
+  if(cooler && cpu){
+    if(cooler.sockets.indexOf(cpu.socket)<0) checks.push({lv:"err", html:"<b>Cooler:</b> não tem suporte ao socket "+cpu.socket+"."});
+    else if(cooler.cap<cpu.tdp) checks.push({lv:"err", html:"<b>Cooler fraco:</b> aguenta ~"+cooler.cap+" W e o processador pede "+cpu.tdp+" W — vai esquentar e perder desempenho."});
+    else if(cooler.cap<cpu.tdp*1.35) checks.push({lv:"warn", html:"<b>Cooler no limite:</b> ~"+cooler.cap+" W para um processador de "+cpu.tdp+" W. Funciona, mas sem folga para dias quentes."});
+    else checks.push({lv:"ok", html:"<b>Cooler:</b> suporte ao "+cpu.socket+" e folga térmica para os "+cpu.tdp+" W do processador."});
+  }
+  if(cooler && cs){
+    if(cooler.h>cs.coolerMax) checks.push({lv:"err", html:"<b>Altura do cooler:</b> "+cooler.h+" mm não cabe nos "+cs.coolerMax+" mm do gabinete."});
+    if(cooler.rad>cs.radMax) checks.push({lv:"err", html:"<b>Radiador:</b> "+cooler.rad+" mm não tem onde montar neste gabinete (máx. "+cs.radMax+" mm)."});
+  }
+  if(ssd && mobo && ssd.gen>mobo.pcie){
+    checks.push({lv:"warn", html:"<b>SSD Gen"+ssd.gen+"</b> em placa PCIe "+mobo.pcie+".0: funciona, mas limitado à velocidade da placa. Você paga por desempenho que não usa."});
+  }
+  var load=loadWatts();
+  if(psu && load!==null){
+    var rec=recommendedPsu(), head=psu.watts/load;
+    if(head<1.05) checks.push({lv:"err", html:"<b>Fonte insuficiente:</b> consumo estimado de "+load+" W para uma fonte de "+psu.watts+" W. Vá de "+rec+" W ou mais."});
+    else if(head<1.35) checks.push({lv:"warn", html:"<b>Fonte sem folga:</b> "+psu.watts+" W para ~"+load+" W de consumo. Funciona, mas "+rec+" W daria margem e silêncio."});
+    else checks.push({lv:"ok", html:"<b>Fonte:</b> "+psu.watts+" W para ~"+load+" W estimados — folga saudável."});
+  }
+  return {checks:checks, missing:missing};
+}
+
+/* ================= Render: presets ================= */
+function presetTotal(p){
+  return CATS.reduce(function(s,c){ var it=byId(c.key,p.build[c.key]); return s+(it?it.price:0); },0);
+}
+function isPresetActive(p){
+  return CATS.every(function(c){ return state.sel[c.key]===p.build[c.key]; });
+}
+function renderPresets(){
+  document.getElementById("presets").innerHTML = PRESETS.map(function(p){
+    var active=isPresetActive(p);
+    return '<button type="button" class="preset'+(active?" active":"")+'" data-preset="'+p.id+'" aria-pressed="'+active+'">'
+      +'<span class="tag">'+p.tag+'</span><h3>'+p.name+'</h3><p>'+p.desc+'</p>'
+      +'<div class="p-total"><b>'+fmt(presetTotal(p))+'</b><span>referência</span></div>'
+      +'<div class="p-use">'+(active?"✓ Montagem atual":"Usar esta montagem →")+'</div></button>';
+  }).join("");
+}
+
+/* ================= Render: builder ================= */
+function renderBuilder(){
+  var html = CATS.map(function(c){
+    var current=sel(c.key), open=state.open===c.key;
+    var items=CATALOG[c.key].slice();
+    var q=norm(state.search[c.key]||"");
+    if(q) items=items.filter(function(i){ return norm(i.name+" "+i.specs.join(" ")).indexOf(q)>=0; });
+    var sort=state.sort[c.key]||"rel";
+    if(sort==="menor") items.sort(function(a,b){return a.price-b.price;});
+    if(sort==="maior") items.sort(function(a,b){return b.price-a.price;});
+    if(sort==="nome") items.sort(function(a,b){return a.name.localeCompare(b.name,"pt-BR");});
+    if(state.hideIncompat[c.key]) items=items.filter(function(i){ return i.id===state.sel[c.key] || !incompatReason(c.key,i); });
+
+    var cards = items.length ? items.map(function(i){
+      var reason = i.id===state.sel[c.key] ? null : incompatReason(c.key,i);
+      var selected = i.id===state.sel[c.key];
+      return '<div class="item'+(selected?" selected":"")+(reason?" incompat":"")+'" role="button" tabindex="0"'
+        +' data-cat="'+c.key+'" data-id="'+i.id+'" aria-pressed="'+selected+'" aria-label="Selecionar '+esc(i.name)+'">'
+        +'<div class="item-top"><span class="item-name">'+esc(i.name)+'</span>'
+        +(selected?'<span class="item-badge">Na montagem</span>':(reason?'<span class="item-badge bad">'+esc(reason)+'</span>':""))
+        +'</div>'
+        +'<div class="chips">'+i.specs.map(function(s){return '<span class="chip">'+esc(s)+'</span>';}).join("")+'</div>'
+        +'<div class="item-foot"><span class="item-price">'+(i.price?fmt(i.price):"R$ 0")+'<small>referência</small></span>'
+        +storeLinks(i)+'</div></div>';
+    }).join("") : '<div class="no-results">Nada encontrado com esse filtro nesta categoria.</div>';
+
+    return '<section class="cat'+(open?" open":"")+'" id="cat-'+c.key+'">'
+      +'<button type="button" class="cat-head" data-toggle="'+c.key+'" aria-expanded="'+open+'">'
+      +'<span class="cat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+c.icon+'</svg></span>'
+      +'<span class="cat-main"><span class="cat-name">'+c.label+'</span>'
+      +'<span class="cat-sel'+(current?"":" empty")+'" style="display:block">'+(current?esc(current.name):"Toque para escolher")+'</span></span>'
+      +(current?'<span class="cat-price">'+fmt(current.price)+'</span>':"")
+      +'<svg class="cat-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>'
+      +'</button>'
+      +'<div class="cat-body"><div class="cat-tools">'
+      +'<label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
+      +'<input type="search" placeholder="Buscar em '+c.label.toLowerCase()+'…" value="'+esc(state.search[c.key]||"")+'" data-search="'+c.key+'" aria-label="Buscar em '+c.label+'"></label>'
+      +'<select class="sortsel" data-sort="'+c.key+'" aria-label="Ordenar '+c.label+'">'
+      +'<option value="rel"'+(sort==="rel"?" selected":"")+'>Mais populares</option>'
+      +'<option value="menor"'+(sort==="menor"?" selected":"")+'>Menor preço</option>'
+      +'<option value="maior"'+(sort==="maior"?" selected":"")+'>Maior preço</option>'
+      +'<option value="nome"'+(sort==="nome"?" selected":"")+'>Nome A–Z</option></select>'
+      +'<button type="button" class="toggle" data-hide="'+c.key+'" aria-pressed="'+!!state.hideIncompat[c.key]+'"><span class="pill"></span>Só compatíveis</button>'
+      +'</div><div class="items">'+cards+'</div></div></section>';
+  }).join("");
+  document.getElementById("builder").innerHTML = html;
+}
+
+/* ================= Render: resumo + compatibilidade ================= */
+function renderSummary(){
+  var total = CATS.reduce(function(s,c){ var it=sel(c.key); return s+(it?it.price:0); },0);
+  document.getElementById("total").textContent = fmt(total);
+  document.getElementById("mb-total").textContent = fmt(total);
+
+  var load=loadWatts(), psu=sel("psu"), rec=recommendedPsu();
+  document.getElementById("watt-load").textContent = load!==null ? "~"+load+" W" : "—";
+  document.getElementById("watt-psu").textContent = "Fonte: " + (psu ? psu.watts+" W" : "—");
+  document.getElementById("watt-rec").textContent = "Recomendada: " + (rec ? rec+" W" : "—");
+  var meter=document.getElementById("watt-meter");
+  if(load!==null && psu){
+    meter.style.width = Math.min(100, load/psu.watts*100)+"%";
+    meter.className = load>psu.watts ? "over" : "";
+  } else { meter.style.width="0%"; meter.className=""; }
+
+  document.getElementById("sum-list").innerHTML = CATS.map(function(c){
+    var it=sel(c.key);
+    return '<li><span class="k">'+c.label+'</span><span class="v'+(it?"":" missing")+'">'+(it?esc(it.name):"não escolhido")+'</span></li>';
+  }).join("");
+
+  var r=runChecks();
+  var errs=r.checks.filter(function(x){return x.lv==="err";}).length;
+  var warns=r.checks.filter(function(x){return x.lv==="warn";}).length;
+  var v=document.getElementById("verdict"), cls, ico, title, sub;
+  if(errs){ cls="err"; ico="✕"; title="Incompatível"; sub=errs+(errs>1?" problemas precisam":" problema precisa")+" de correção."; }
+  else if(r.missing.length){ cls="inc"; ico="?"; title="Montagem incompleta"; sub="Faltam "+r.missing.length+(r.missing.length>1?" categorias":" categoria")+" para fechar."; }
+  else if(warns){ cls="warn"; ico="!"; title="Compatível, com atenção"; sub=warns+(warns>1?" pontos merecem":" ponto merece")+" um olhar antes de comprar."; }
+  else { cls="ok"; ico="✓"; title="Tudo compatível"; sub="Pode montar sem medo — peças conversando entre si."; }
+  v.className="verdict "+cls;
+  v.innerHTML='<span class="verdict-ico">'+ico+'</span><span><b>'+title+'</b><span>'+sub+'</span></span>';
+  var mb=document.getElementById("mb-verdict");
+  mb.textContent = ico+" "+title;
+  mb.style.color = cls==="ok"?"var(--ok)":cls==="warn"?"var(--warn)":cls==="err"?"var(--err)":"var(--muted)";
+
+  document.getElementById("checks").innerHTML = r.checks.length ? r.checks.map(function(x){
+    var sym = x.lv==="ok"?"✓":x.lv==="warn"?"!":"✕";
+    return '<li><span class="ck '+x.lv+'">'+sym+'</span><span>'+x.html+'</span></li>';
+  }).join("") : '<li><span class="ck ok">✓</span><span>Nenhuma observação.</span></li>';
+}
+
+/* ================= Estimador de FPS ================= */
+function gpuPerfInfo(){
+  var gpu=sel("gpu"), cpu=sel("cpu");
+  if(gpu && gpu.id!=="gpu-none") return {perf:gpu.perf, vram:gpu.vram, label:gpu.name, dedicated:true};
+  if(cpu && cpu.igpu) return {perf:cpu.igpuPerf, vram:0, label:cpu.igpuName+" (integrado)", dedicated:false};
+  return null;
+}
+function estimateFps(game, settingIdx){
+  /* settingIdx: 0 mínimo, 1 médio, 2 alto, 3 ultra */
+  var cpu=sel("cpu"), ram=sel("ram"), g=gpuPerfInfo();
+  var gpuMult=[1.65,1.28,1,0.58+game.ultra*0.4][settingIdx];
+  var cpuMult=[1.15,1,0.92,0.88][settingIdx];
+  var resMult=game.res[state.res];
+  var gpuFps = game.ref * Math.pow(g.perf/60,1.35) * gpuMult * resMult;
+  var cpuCap = game.cpuCap * Math.pow(cpu.perf/75,0.9) * cpuMult * [1,0.98,0.96][state.res];
+  var notes=[];
+  /* VRAM: necessidade cresce com preset e resolução */
+  if(g.dedicated){
+    var need = game.vram + [ -2,-1,0,1 ][settingIdx] + [0,1.5,3][state.res];
+    if(g.vram < need){
+      var deficit=need-g.vram;
+      gpuFps *= deficit<=2 ? 0.78 : 0.58;
+      notes.push("vram");
+    }
+  }
+  /* RAM */
+  if(ram){
+    if(ram.gb < game.ramRec){ cpuCap*=0.9; gpuFps*=0.94; notes.push("ram"); }
+    if(ram.sticks===1){ cpuCap*=0.88; notes.push("single"); }
+  }
+  var fps=Math.min(gpuFps,cpuCap);
+  var bottleneck = cpuCap < gpuFps*0.92 ? "cpu" : (gpuFps < cpuCap*0.92 ? "gpu" : "equilibrado");
+  if(game.cap60) fps=Math.min(fps,60);
+  var lo=Math.max(5,Math.round(fps*0.88/5)*5), hi=Math.max(lo+5,Math.round(fps*1.12/5)*5);
+  if(game.cap60){ hi=Math.min(hi,60); lo=Math.min(lo,55); }
+  return {fps:fps, lo:lo, hi:hi, bottleneck:bottleneck, notes:notes};
+}
+function fpsVerdict(fps){
+  if(fps>=144) return {t:"Excelente — nível competitivo", c:"var(--ok)"};
+  if(fps>=90)  return {t:"Muito fluido", c:"var(--ok)"};
+  if(fps>=60)  return {t:"Jogável e confortável", c:"#8fd14f"};
+  if(fps>=45)  return {t:"Jogável, com concessões", c:"var(--warn)"};
+  if(fps>=30)  return {t:"Limitado — baixe o preset", c:"#ff8a3d"};
+  return {t:"Não recomendado assim", c:"var(--err)"};
+}
+var GAME_GENRE_ORDER = ["Competitivo","Tiro","Ação e aventura","RPG","Mundo aberto","Indie","Estratégia",
+  "Simulação","Corrida e esporte","Terror","MMO e online","Sobrevivência","Luta","Plataforma e puzzle","Clássicos"];
+function renderGames(){
+  document.getElementById("game-total-count").textContent = GAMES.length;
+
+  var genreSel = document.getElementById("game-genre");
+  if(genreSel.options.length <= 1){
+    var present = {};
+    GAMES.forEach(function(g){ present[g.genre] = (present[g.genre] || 0) + 1; });
+    GAME_GENRE_ORDER.filter(function(g){ return present[g]; }).forEach(function(g){
+      var o = document.createElement("option");
+      o.value = g; o.textContent = g + " (" + present[g] + ")";
+      genreSel.appendChild(o);
+    });
+  }
+  genreSel.value = state.gameGenre;
+
+  var q = norm(state.gameQuery || "");
+  var filtered = GAMES.filter(function(g){
+    if(state.gameGenre && g.genre !== state.gameGenre) return false;
+    if(q && norm(g.name + " " + g.genre).indexOf(q) < 0) return false;
+    return true;
+  });
+  if(q){
+    filtered.sort(function(a,b){
+      var an = norm(a.name), bn = norm(b.name);
+      var as = an.indexOf(q) === 0 ? 0 : 1, bs = bn.indexOf(q) === 0 ? 0 : 1;
+      if(as !== bs) return as - bs;
+      return an.indexOf(q) - bn.indexOf(q);
+    });
+  }
+  var shown = filtered.slice(0, state.gameLimit);
+  var grid = document.getElementById("game-grid");
+  var gridScroll = grid.scrollTop;
+  grid.innerHTML = shown.length ? shown.map(function(g){
+    return '<button type="button" class="game-btn'+(state.game===g.id?" active":"")+'" data-game="'+g.id+'" aria-pressed="'+(state.game===g.id)+'">'
+      +'<b>'+esc(g.name)+'</b><span>'+esc(g.genre)+'</span></button>';
+  }).join("")
+    : '<div class="game-empty">Nenhum jogo encontrado com esse filtro.<br>Confira a grafia ou limpe a busca — são <b>'+GAMES.length+' jogos</b> no catálogo.</div>';
+  grid.scrollTop = gridScroll;
+
+  document.getElementById("game-count").textContent =
+    GAMES.length + " jogos no catálogo · " + filtered.length + (filtered.length === 1 ? " encontrado" : " encontrados")
+    + (shown.length < filtered.length ? " · mostrando " + shown.length : "");
+  var more = document.getElementById("game-more");
+  more.hidden = shown.length >= filtered.length;
+  more.textContent = "Mostrar mais jogos (" + (filtered.length - shown.length) + " restantes)";
+
+  var selected = GAMES.filter(function(x){ return x.id === state.game; })[0] || GAMES[0];
+  document.getElementById("game-selected").innerHTML =
+    "Selecionado: <b>" + esc(selected.name) + "</b> · " + esc(selected.genre)
+    + (filtered.indexOf(selected) < 0 ? " <span>(fora do filtro atual — a estimativa abaixo continua sendo dele)</span>" : "");
+  Array.prototype.forEach.call(document.querySelectorAll("#res-seg button"),function(b){
+    b.classList.toggle("active", +b.getAttribute("data-res")===state.res);
+    b.setAttribute("aria-pressed", +b.getAttribute("data-res")===state.res);
+  });
+
+  var cpu=sel("cpu"), ram=sel("ram"), g=gpuPerfInfo();
+  var area=document.getElementById("fps-area");
+  document.getElementById("build-line").innerHTML = cpu
+    ? "Testando: <b>"+esc(cpu.name)+"</b> + <b>"+esc(g?g.label:"sem vídeo")+"</b>"+(ram?" · <b>"+ram.gb+" GB RAM</b>":"")
+    : "";
+  if(!cpu || !g){
+    area.innerHTML='<div class="empty-game">Escolha um <b>processador</b> e uma <b>placa de vídeo</b> (ou um processador com vídeo integrado) para ver a estimativa de FPS.</div>';
+    return;
+  }
+  var game=GAMES.filter(function(x){return x.id===state.game;})[0] || GAMES[0];
+  var resName=["1080p","1440p","4K"][state.res];
+  var names=["Mínimo","Médio","Alto","Ultra"];
+  var results=[0,1,2,3].map(function(i){ return estimateFps(game,i); });
+  area.innerHTML='<div class="fps-grid">'+results.map(function(r,i){
+    var v=fpsVerdict(r.fps);
+    var width=Math.min(100,Math.sqrt(r.fps/240)*100);
+    var limit = r.bottleneck==="cpu" ? "Limitado pelo processador"
+              : r.bottleneck==="gpu" ? "Limitado pela placa de vídeo" : "CPU e GPU em equilíbrio";
+    return '<div class="fps-card"><div class="preset-name">'+names[i]+' · '+resName+'</div>'
+      +'<div class="fps-num">'+r.lo+'–'+r.hi+' <small>FPS</small></div>'
+      +'<div class="fps-verdict" style="color:'+v.c+'">'+v.t+'</div>'
+      +'<div class="fps-bar"><i style="width:'+width+'%;background:'+v.c+'"></i></div>'
+      +'<div class="fps-limit">'+limit+'</div></div>';
+  }).join("")+'</div>'
+  + renderGameNotes(game,results);
+}
+function renderGameNotes(game,results){
+  var notes=[], ram=sel("ram"), g=gpuPerfInfo(), cpu=sel("cpu");
+  var alto=results[2];
+  if(alto.bottleneck==="cpu") notes.push({lv:"warn",html:"<b>Gargalo no processador:</b> neste jogo e resolução, quem segura o FPS é a CPU. Uma placa mais forte sozinha não resolve — o próximo upgrade seria o processador."});
+  else if(alto.bottleneck==="gpu") notes.push({lv:"ok",html:"<b>Gargalo na placa de vídeo:</b> o cenário ideal — o processador tem folga e cada real a mais na GPU vira FPS."});
+  else notes.push({lv:"ok",html:"<b>Montagem equilibrada</b> para este jogo: processador e placa de vídeo trabalhando no mesmo ritmo."});
+  var allNotes={};
+  results.forEach(function(r){ r.notes.forEach(function(n){allNotes[n]=true;}); });
+  if(allNotes.vram) notes.push({lv:"warn",html:"<b>VRAM apertada:</b> os "+g.vram+" GB da placa ficam abaixo do que "+game.name+" pede nos presets altos nesta resolução — espere quedas e texturas borradas. Baixar texturas ajuda mais que baixar o resto."});
+  if(allNotes.ram) notes.push({lv:"warn",html:"<b>RAM abaixo do recomendado:</b> este jogo se sai melhor com "+game.ramRec+" GB; com "+ram.gb+" GB, espere engasgos ao trocar de área."});
+  if(allNotes.single) notes.push({lv:"warn",html:"<b>Canal único de memória</b> custando FPS aqui — dois pentes mudariam o jogo, literalmente."});
+  if(!g.dedicated) notes.push({lv:"warn",html:"<b>Vídeo integrado:</b> a estimativa usa o "+esc(cpu.igpuName)+". Para este jogo, uma placa dedicada é o upgrade que mais muda o resultado."});
+  if(game.note) notes.push({lv:"ok",html:"<b>"+esc(game.name)+":</b> "+esc(game.note)});
+  return '<div class="game-notes">'+notes.map(function(n){
+    var sym=n.lv==="ok"?"✓":"!";
+    return '<div class="note"><span class="ck '+n.lv+'">'+sym+'</span><span>'+n.html+'</span></div>';
+  }).join("")+'</div>';
+}
+
+/* ================= Copiar / código da montagem ================= */
+function buildCode(){
+  var ids=CATS.map(function(c){ return state.sel[c.key]||"-"; }).join(".");
+  return "FORJA1."+ids;
+}
+function applyCode(code){
+  code=String(code||"").trim();
+  var m=code.match(/FORJA1\.([a-z0-9.\-]+)/i);
+  if(!m) return false;
+  var parts=m[1].split(".");
+  if(parts.length!==CATS.length) return false;
+  var next={}, valid=true;
+  CATS.forEach(function(c,i){
+    if(parts[i]==="-") next[c.key]=null;
+    else if(byId(c.key,parts[i])) next[c.key]=parts[i];
+    else valid=false;
+  });
+  if(!valid) return false;
+  state.sel=next;
+  return true;
+}
+function copyBuild(){
+  var lines=["Minha montagem na FORJA:"];
+  CATS.forEach(function(c){
+    var it=sel(c.key);
+    lines.push("• "+c.label+": "+(it?it.name+" — "+fmt(it.price):"não escolhido"));
+  });
+  var total=CATS.reduce(function(s,c){var it=sel(c.key);return s+(it?it.price:0);},0);
+  lines.push("Total de referência: "+fmt(total));
+  lines.push("Código para reabrir na FORJA: "+buildCode());
+  var text=lines.join("\n");
+  function done(){ toast("Montagem copiada — cole onde quiser, o código reabre ela aqui."); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text){
+  var ta=document.createElement("textarea");
+  ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); }catch(e){}
+  document.body.removeChild(ta);
+}
+var toastTimer=null;
+function toast(msg){
+  var t=document.getElementById("toast");
+  t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ t.classList.remove("show"); },3400);
+}
+
+/* ================= Render geral + eventos ================= */
+function renderAll(){ renderPresets(); renderBuilder(); renderSummary(); renderGames(); }
+
+document.addEventListener("click",function(e){
+  var preset=e.target.closest("[data-preset]");
+  if(preset){
+    var p=PRESETS.filter(function(x){return x.id===preset.getAttribute("data-preset");})[0];
+    state.sel=Object.assign({},p.build);
+    renderAll();
+    toast("Montagem “"+p.tag+"” aplicada. Ajuste as peças do seu jeito.");
+    return;
+  }
+  var tog=e.target.closest("[data-toggle]");
+  if(tog){
+    var k=tog.getAttribute("data-toggle");
+    state.open = state.open===k ? null : k;
+    renderBuilder();
+    return;
+  }
+  var hide=e.target.closest("[data-hide]");
+  if(hide){
+    var hk=hide.getAttribute("data-hide");
+    state.hideIncompat[hk]=!state.hideIncompat[hk];
+    renderBuilder();
+    return;
+  }
+  if(e.target.closest("#game-more")){ state.gameLimit += 48; renderGames(); return; }
+  var gameBtn=e.target.closest("[data-game]");
+  if(gameBtn){ state.game=gameBtn.getAttribute("data-game"); renderGames(); return; }
+  var resBtn=e.target.closest("#res-seg button");
+  if(resBtn){ state.res=+resBtn.getAttribute("data-res"); renderGames(); return; }
+  if(e.target.closest(".store")) return; /* link da loja não seleciona a peça */
+  var item=e.target.closest(".item");
+  if(item){
+    var cat=item.getAttribute("data-cat"), id=item.getAttribute("data-id");
+    state.sel[cat] = state.sel[cat]===id ? null : id;
+    renderAll();
+    /* mantém a categoria aberta e o foco visual onde estava */
+    var el=document.querySelector('.item[data-cat="'+cat+'"][data-id="'+id+'"]');
+    if(el) el.scrollIntoView({block:"nearest"});
+  }
+});
+document.addEventListener("keydown",function(e){
+  if((e.key==="Enter"||e.key===" ") && e.target.classList && e.target.classList.contains("item")){
+    e.preventDefault(); e.target.click();
+  }
+});
+document.addEventListener("input",function(e){
+  if(e.target.id==="game-search"){
+    state.gameQuery=e.target.value; state.gameLimit=48;
+    renderGames();
+    document.getElementById("game-grid").scrollTop=0;
+    return;
+  }
+  var s=e.target.closest("[data-search]");
+  if(!s) return;
+  var cat=s.getAttribute("data-search");
+  state.search[cat]=s.value;
+  var pos=s.selectionStart;
+  renderBuilder();
+  var again=document.querySelector('[data-search="'+cat+'"]');
+  if(again){ again.focus(); again.setSelectionRange(pos,pos); }
+});
+document.addEventListener("change",function(e){
+  if(e.target.id==="game-genre"){
+    state.gameGenre=e.target.value; state.gameLimit=48;
+    renderGames();
+    document.getElementById("game-grid").scrollTop=0;
+    return;
+  }
+  var s=e.target.closest("[data-sort]");
+  if(s){ state.sort[s.getAttribute("data-sort")]=s.value; renderBuilder(); }
+});
+document.getElementById("btn-clear").addEventListener("click",function(){
+  CATS.forEach(function(c){ state.sel[c.key]=null; });
+  state.open="cpu";
+  renderAll();
+  toast("Montagem limpa. Comece pelo processador — o resto se filtra sozinho.");
+});
+document.getElementById("btn-copy").addEventListener("click",copyBuild);
+document.getElementById("btn-code").addEventListener("click",function(){
+  var input=document.getElementById("code-input");
+  if(applyCode(input.value)){ renderAll(); input.value=""; toast("Montagem restaurada pelo código."); }
+  else toast("Código não reconhecido. Cole o código completo, começando com FORJA1.");
+});
+
+renderAll();
+</script>
+</body>
+</html>
