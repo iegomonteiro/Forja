@@ -73,6 +73,33 @@
   .preset .p-use{margin-top:10px;font-size:12.5px;font-weight:700;color:var(--fire)}
   .preset.active .p-use{color:var(--ok)}
 
+  /* ---------- builds salvas ---------- */
+  .savedbar{margin-top:22px;background:linear-gradient(160deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .saved-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .saved-head h2{font-size:19px;font-weight:900;margin:0}
+  .saved-head h2 em{font-style:italic;color:var(--fire)}
+  .saved-head span{color:var(--faint);font-size:12.5px;font-weight:600}
+  .saved-tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .saved-tools input{flex:1 1 240px;min-width:0;background:var(--bg);border:1px solid var(--line);
+    border-radius:10px;color:var(--ink);padding:0 13px;font-size:14.5px}
+  .saved-tools input::placeholder{color:var(--faint)}
+  .saved-empty{color:var(--muted);font-size:14px;line-height:1.55;margin:14px 0 2px}
+  .saved-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:12px;margin-top:14px}
+  .saved-card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:15px;
+    display:flex;flex-direction:column;gap:7px}
+  .saved-card.current{border-color:var(--fire);box-shadow:0 0 0 1px var(--fire)}
+  .saved-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .saved-name{font-size:15.5px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+  .saved-total{font-family:"IBM Plex Mono",monospace;font-size:15px;font-weight:600;color:var(--fire2);white-space:nowrap}
+  .saved-meta{color:var(--muted);font-size:12.5px;line-height:1.5;overflow-wrap:anywhere}
+  .saved-meta b{color:var(--ink);font-weight:700}
+  .saved-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+  .btn.small{padding:7px 12px;font-size:12.5px;border-radius:8px;min-height:34px}
+  .btn.danger{color:var(--err)}
+  .btn.danger:hover{border-color:var(--err)}
+  .btn.danger.confirm{background:var(--err-soft);border-color:var(--err)}
+
   /* ---------- layout ---------- */
   .layout{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:22px;align-items:start;margin-top:22px}
   .section-title{display:flex;align-items:center;gap:12px;margin:6px 0 14px}
@@ -164,6 +191,33 @@
   .sum-list .k{color:var(--faint);font-weight:700;flex:none}
   .sum-list .v{text-align:right;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .sum-list .v.missing{color:var(--faint)}
+  /* gargalo CPU x GPU */
+  .bottleneck{margin-top:18px;padding-top:16px;border-top:1px dashed var(--line2)}
+  .bn-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .bn-title{font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .bn-pct{font-family:"IBM Plex Mono",monospace;font-size:15px;font-weight:600}
+  .bn-verdict{font-size:16.5px;font-weight:900;margin-top:7px;line-height:1.25}
+  .bn-verdict.ok{color:var(--ok)} .bn-verdict.warn{color:var(--warn)} .bn-verdict.err{color:var(--err)}
+  .bn-verdict.inc{color:var(--muted)}
+  .bn-track{position:relative;height:12px;border-radius:99px;margin:14px 2px 7px;border:1px solid var(--line);
+    background:linear-gradient(90deg,var(--err) 0%,#ff8a3d 22%,var(--warn) 38%,var(--ok) 46%,var(--ok) 54%,var(--warn) 62%,#8fd14f 78%,var(--ok) 100%)}
+  .bn-track.empty{background:var(--bg)}
+  .bn-marker{position:absolute;top:50%;width:20px;height:20px;border-radius:50%;background:#fff;
+    border:4px solid var(--bg);box-shadow:0 0 0 1.5px var(--line2),0 4px 12px rgba(0,0,0,.45);
+    transform:translate(-50%,-50%);transition:left .35s}
+  .bn-labels{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;font-weight:800;
+    letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+  .bn-labels .mid{text-align:center}
+  .bn-text{color:var(--muted);font-size:13px;line-height:1.55;margin:9px 0 0}
+  .bn-text b{color:var(--ink)}
+  /* link compartilhável */
+  .share-box{margin-top:18px;padding-top:16px;border-top:1px dashed var(--line2)}
+  .share-box .lbl{display:block;font-size:12.5px;font-weight:700;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.08em;margin-bottom:9px}
+  .share-row{display:flex;gap:8px}
+  .share-row input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;
+    color:var(--muted);padding:0 12px;font-size:12px;font-family:"IBM Plex Mono",monospace}
+  .share-note{font-size:12px;color:var(--faint);line-height:1.5;margin:8px 0 0}
   .code-row{display:flex;gap:8px;margin-top:12px}
   .code-row input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;
     color:var(--ink);padding:0 12px;font-size:13px;font-family:"IBM Plex Mono",monospace}
@@ -284,7 +338,9 @@
       </div>
       <div class="head-actions">
         <button class="btn" id="btn-clear" type="button">Limpar montagem</button>
-        <button class="btn primary" id="btn-copy" type="button">Copiar montagem</button>
+        <button class="btn" id="btn-copy" type="button">Copiar montagem</button>
+        <button class="btn" id="btn-save-top" type="button">Salvar build</button>
+        <button class="btn primary" id="btn-share" type="button">Copiar link da build</button>
       </div>
     </div>
     <h1>Monte. Confira a compatibilidade. <em>Veja se roda.</em></h1>
@@ -294,6 +350,19 @@
 
     <div class="presets" id="presets" role="group" aria-label="Montagens prontas"></div>
   </header>
+
+  <section class="savedbar" id="minhas-builds" aria-label="Minhas builds salvas">
+    <div class="saved-head">
+      <h2>Minhas <em>builds</em></h2>
+      <span>Salvas só neste navegador, neste aparelho</span>
+    </div>
+    <div class="saved-tools">
+      <input id="save-name" type="text" maxlength="60" placeholder="Nome da build — ex.: PC do quarto, build do primo…" aria-label="Nome da build a salvar">
+      <button class="btn primary" id="btn-save" type="button">Salvar build atual</button>
+      <button class="btn" id="btn-share-2" type="button">Copiar link</button>
+    </div>
+    <div id="saved-list"></div>
+  </section>
 
   <div class="layout">
     <main>
@@ -318,7 +387,16 @@
           <div class="meter"><i id="watt-meter" style="width:0%"></i></div>
           <div class="watt-row" style="margin-top:7px"><span id="watt-psu">Fonte: —</span><b id="watt-rec">Recomendada: —</b></div>
         </div>
+        <div class="bottleneck" id="bottleneck"></div>
         <ul class="sum-list" id="sum-list"></ul>
+        <div class="share-box">
+          <span class="lbl">Link compartilhável</span>
+          <div class="share-row">
+            <input id="share-link" type="text" readonly aria-label="Link compartilhável desta montagem">
+            <button class="btn primary" id="btn-share-3" type="button">Copiar</button>
+          </div>
+          <p class="share-note">Manda no WhatsApp: quem abrir o link já vê a montagem pronta, peça por peça.</p>
+        </div>
         <div class="code-row">
           <input id="code-input" type="text" placeholder="Colar código de uma montagem…" aria-label="Código da montagem">
           <button class="btn" id="btn-code" type="button">Aplicar</button>
@@ -856,6 +934,65 @@ function renderSummary(){
     var sym = x.lv==="ok"?"✓":x.lv==="warn"?"!":"✕";
     return '<li><span class="ck '+x.lv+'">'+sym+'</span><span>'+x.html+'</span></li>';
   }).join("") : '<li><span class="ck ok">✓</span><span>Nenhuma observação.</span></li>';
+
+  renderBottleneck();
+  var shareInput=document.getElementById("share-link");
+  if(shareInput) shareInput.value=shareUrl(state.sel);
+}
+
+/* ================= Gargalo CPU x GPU =================
+   Compara os índices relativos do catálogo (CPU: 7800X3D = 100; GPU: RX 7900 XTX = 100).
+   Índices próximos = par equilibrado; o percentual é o quanto o lado mais fraco
+   fica atrás do outro. É uma leitura geral do par — o gargalo real muda por jogo
+   e resolução (em 1080p a CPU pesa mais; em 4K, a GPU). */
+function bottleneckInfo(){
+  var cpu=sel("cpu"), g=gpuPerfInfo();
+  if(!cpu || !g) return null;
+  var cpuPerf=cpu.perf, gpuPerf=g.perf;
+  var pct=Math.round((1 - Math.min(cpuPerf,gpuPerf)/Math.max(cpuPerf,gpuPerf))*100);
+  var kind = pct<=10 ? "equilibrado" : (cpuPerf<gpuPerf ? "cpu" : "gpu");
+  var pos = 50 + 50*(Math.log(cpuPerf/gpuPerf)/Math.LN2);
+  pos = Math.max(4, Math.min(96, pos));
+  return {cpu:cpu, g:g, cpuPerf:cpuPerf, gpuPerf:gpuPerf, pct:pct, kind:kind, pos:pos};
+}
+function renderBottleneck(){
+  var box=document.getElementById("bottleneck");
+  if(!box) return;
+  var b=bottleneckInfo();
+  var labels='<div class="bn-labels"><span>Gargalo de CPU</span><span class="mid">Equilibrado</span><span>Gargalo de GPU</span></div>';
+  if(!b){
+    box.innerHTML='<div class="bn-head"><span class="bn-title">Gargalo CPU × GPU</span></div>'
+      +'<div class="bn-verdict inc">Escolha processador e placa de vídeo</div>'
+      +'<div class="bn-track empty" aria-hidden="true"></div>'+labels
+      +'<p class="bn-text">Com os dois escolhidos, a FORJA mostra quem segura quem — e em quantos por cento.</p>';
+    return;
+  }
+  var cls, verdict, text;
+  if(b.kind==="equilibrado"){
+    cls="ok"; verdict="Equilibrado";
+    text="<b>Par bem casado:</b> processador e placa de vídeo no mesmo ritmo. Nenhum dos dois fica esperando o outro — o orçamento está bem distribuído.";
+  } else if(b.kind==="cpu"){
+    cls = b.pct>25 ? "err" : "warn";
+    verdict="Gargalo de CPU";
+    text="<b>O processador segura a placa de vídeo</b> em cerca de "+b.pct+"%. Aparece mais em 1080p e jogos competitivos; em 1440p/4K pesa menos. O próximo upgrade que destrava FPS é o processador.";
+  } else if(!b.g.dedicated){
+    cls="warn"; verdict="Gargalo de GPU (vídeo integrado)";
+    text="<b>Quem limita é o "+esc(b.cpu.igpuName)+"</b> do processador, uns "+b.pct+"% atrás da CPU. Normal para vídeo integrado: uma placa dedicada é o upgrade que mais muda o resultado.";
+  } else {
+    cls = b.pct>45 ? "warn" : "ok";
+    verdict="Gargalo de GPU";
+    text = b.pct>45
+      ? "<b>Processador bem acima da placa:</b> a GPU fica uns "+b.pct+"% atrás. Não é defeito — só indica que, num próximo orçamento, vale mover dinheiro da CPU para a placa de vídeo."
+      : "<b>Cenário saudável:</b> a placa de vídeo é o limite e o processador tem folga ("+b.pct+"%). Cada real a mais numa GPU melhor vira FPS direto.";
+  }
+  box.innerHTML='<div class="bn-head"><span class="bn-title">Gargalo CPU × GPU</span>'
+    +'<span class="bn-pct" style="color:var(--'+(cls==="ok"?"ok":cls==="warn"?"warn":"err")+')">≈ '+b.pct+'%</span></div>'
+    +'<div class="bn-verdict '+cls+'">'+verdict+(b.kind==="equilibrado"?"":" · ≈ "+b.pct+"%")+'</div>'
+    +'<div class="bn-track" role="img" aria-label="'+verdict+', aproximadamente '+b.pct+' por cento de diferença entre processador e placa de vídeo">'
+    +'<span class="bn-marker" style="left:'+b.pos.toFixed(1)+'%"></span></div>'
+    +labels
+    +'<p class="bn-text">'+text+'</p>'
+    +'<p class="bn-text">Índices de desempenho do catálogo: <b>CPU '+b.cpuPerf+'</b> · <b>GPU '+b.gpuPerf+'</b> (100 = topo da geração). Leitura geral do par — por jogo e resolução, veja o teste abaixo.</p>';
 }
 
 /* ================= Estimador de FPS ================= */
@@ -1005,26 +1142,152 @@ function renderGameNotes(game,results){
   }).join("")+'</div>';
 }
 
-/* ================= Copiar / código da montagem ================= */
-function buildCode(){
-  var ids=CATS.map(function(c){ return state.sel[c.key]||"-"; }).join(".");
-  return "FORJA1."+ids;
+/* ================= Copiar / código / link da montagem ================= */
+function buildPayload(selObj){
+  return CATS.map(function(c){ return selObj[c.key]||"-"; }).join(".");
 }
-function applyCode(code){
-  code=String(code||"").trim();
-  var m=code.match(/FORJA1\.([a-z0-9.\-]+)/i);
-  if(!m) return false;
-  var parts=m[1].split(".");
-  if(parts.length!==CATS.length) return false;
+function buildCode(){ return "FORJA1."+buildPayload(state.sel); }
+function selFromPayload(payload){
+  var parts=String(payload||"").trim().split(".");
+  if(parts.length!==CATS.length) return null;
   var next={}, valid=true;
   CATS.forEach(function(c,i){
     if(parts[i]==="-") next[c.key]=null;
     else if(byId(c.key,parts[i])) next[c.key]=parts[i];
     else valid=false;
   });
-  if(!valid) return false;
+  return valid ? next : null;
+}
+function applyCode(code){
+  code=String(code||"").trim();
+  var m=code.match(/FORJA1\.([a-z0-9.\-]+)/i);
+  var next=selFromPayload(m ? m[1] : code);
+  if(!next) return false;
   state.sel=next;
   return true;
+}
+/* Endereço público da FORJA: o link compartilhável aponta sempre para ele,
+   para funcionar igual no WhatsApp venha a cópia do site publicado ou de
+   qualquer prévia. Se o domínio mudar, é só trocar esta constante.
+   A barra de endereços, por sua vez, sincroniza com ?build= em qualquer
+   hospedagem (syncUrl abaixo), então copiar da barra também funciona. */
+var PUBLIC_BASE="https://forja-lt8l.onrender.com/";
+function shareUrl(selObj){
+  return PUBLIC_BASE+"?build="+buildPayload(selObj);
+}
+function syncUrl(){
+  try{
+    window.history.replaceState(null,"","?build="+buildPayload(state.sel)+(window.location.hash||""));
+  }catch(e){ /* ambiente sem History API: o link copiável continua funcionando */ }
+}
+function copyText(text,msg){
+  function done(){ toast(msg); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function copyShareLink(selObj){
+  var any=CATS.some(function(c){ return selObj[c.key]; });
+  if(!any){ toast("Escolha pelo menos uma peça antes de gerar o link."); return; }
+  copyText(shareUrl(selObj),"Link copiado — quem abrir já vê a montagem pronta.");
+}
+
+/* ================= Builds salvas no navegador =================
+   A página é estática e exportável (ex.: Render): as builds ficam no
+   localStorage do navegador de quem usa, sem conta e sem servidor. */
+var SAVED_KEY="forja.builds.v1";
+var savedBuilds=null;      /* cache em memória (também serve se o armazenamento estiver bloqueado) */
+var storageOk=true;
+var pendingDeleteId=null;
+function loadSavedBuilds(){
+  if(savedBuilds) return savedBuilds;
+  savedBuilds=[];
+  try{
+    var raw=window.localStorage.getItem(SAVED_KEY);
+    if(raw){
+      var parsed=JSON.parse(raw);
+      if(Array.isArray(parsed)){
+        savedBuilds=parsed.filter(function(b){
+          return b && typeof b.name==="string" && b.sel && selFromPayload(buildPayload(b.sel));
+        });
+      }
+    }
+  }catch(e){ storageOk=false; }
+  return savedBuilds;
+}
+function persistSavedBuilds(){
+  try{
+    window.localStorage.setItem(SAVED_KEY,JSON.stringify(savedBuilds));
+    storageOk=true;
+  }catch(e){ storageOk=false; }
+  return storageOk;
+}
+function selTotal(selObj){
+  return CATS.reduce(function(s,c){ var it=selObj[c.key]?byId(c.key,selObj[c.key]):null; return s+(it?it.price:0); },0);
+}
+function shortPartName(name){
+  return name.replace(/^(AMD|Intel|GeForce|Radeon)\s+/,"").replace(/\s+\d+\s*GB.*$/,"");
+}
+function autoBuildName(){
+  var cpu=sel("cpu"), gpu=sel("gpu");
+  if(cpu && gpu && gpu.id!=="gpu-none") return shortPartName(cpu.name)+" + "+shortPartName(gpu.name);
+  if(cpu) return shortPartName(cpu.name)+" (em montagem)";
+  return "Build "+(loadSavedBuilds().length+1);
+}
+function saveCurrentBuild(){
+  var any=CATS.some(function(c){ return state.sel[c.key]; });
+  if(!any){ toast("Escolha pelo menos uma peça antes de salvar a build."); return; }
+  var input=document.getElementById("save-name");
+  var name=(input && input.value.trim()) || autoBuildName();
+  var builds=loadSavedBuilds();
+  var existing=builds.filter(function(b){ return norm(b.name)===norm(name); })[0];
+  var now=Date.now();
+  if(existing){
+    existing.sel=Object.assign({},state.sel);
+    existing.updatedAt=now;
+  } else {
+    if(builds.length>=50){ toast("Limite de 50 builds salvas neste navegador — exclua alguma para salvar outra."); return; }
+    builds.unshift({id:"b"+now.toString(36)+Math.floor(Math.random()*1e6).toString(36),
+      name:name, sel:Object.assign({},state.sel), createdAt:now, updatedAt:now});
+  }
+  var persisted=persistSavedBuilds();
+  if(input) input.value="";
+  renderSaved();
+  toast(persisted
+    ? (existing ? "Build “"+name+"” atualizada neste navegador." : "Build “"+name+"” salva neste navegador.")
+    : "Build “"+name+"” guardada só nesta sessão — o navegador bloqueou o armazenamento.");
+}
+function renderSaved(){
+  var box=document.getElementById("saved-list");
+  if(!box) return;
+  var builds=loadSavedBuilds().slice().sort(function(a,b){ return (b.updatedAt||0)-(a.updatedAt||0); });
+  if(!builds.length){
+    box.innerHTML='<p class="saved-empty">Nenhuma build salva ainda. Monte do seu jeito, dê um nome e salve — '
+      +'ela continua aqui quando você voltar neste navegador. Para mandar para alguém, use o <b>link compartilhável</b>.</p>';
+    return;
+  }
+  box.innerHTML='<div class="saved-grid">'+builds.map(function(b){
+    var cpu=b.sel.cpu?byId("cpu",b.sel.cpu):null;
+    var gpu=b.sel.gpu?byId("gpu",b.sel.gpu):null;
+    var missing=CATS.filter(function(c){ return !b.sel[c.key]; }).length;
+    var current=buildPayload(b.sel)===buildPayload(state.sel);
+    var when=b.updatedAt?new Date(b.updatedAt).toLocaleDateString("pt-BR"):"";
+    var confirming=pendingDeleteId===b.id;
+    return '<article class="saved-card'+(current?" current":"")+'">'
+      +'<div class="saved-top"><span class="saved-name">'+esc(b.name)+'</span>'
+      +'<span class="saved-total">'+fmt(selTotal(b.sel))+'</span></div>'
+      +'<div class="saved-meta"><b>'+(cpu?esc(cpu.name):"Sem processador")+'</b>'
+      +' + <b>'+(gpu?esc(gpu.name):"sem placa de vídeo")+'</b>'
+      +(missing?' · faltam '+missing+(missing>1?" peças":" peça"):"")
+      +(when?' · salva em '+when:"")
+      +(current?' · <b>na tela agora</b>':"")+'</div>'
+      +'<div class="saved-actions">'
+      +'<button type="button" class="btn small primary" data-load-build="'+b.id+'">Carregar</button>'
+      +'<button type="button" class="btn small" data-link-build="'+b.id+'">Copiar link</button>'
+      +'<button type="button" class="btn small danger'+(confirming?" confirm":"")+'" data-delete-build="'+b.id+'">'
+      +(confirming?"Confirmar exclusão":"Excluir")+'</button>'
+      +'</div></article>';
+  }).join("")+'</div>';
 }
 function copyBuild(){
   var lines=["Minha montagem na FORJA:"];
@@ -1034,12 +1297,9 @@ function copyBuild(){
   });
   var total=CATS.reduce(function(s,c){var it=sel(c.key);return s+(it?it.price:0);},0);
   lines.push("Total de referência: "+fmt(total));
+  lines.push("Abrir esta montagem na FORJA: "+shareUrl(state.sel));
   lines.push("Código para reabrir na FORJA: "+buildCode());
-  var text=lines.join("\n");
-  function done(){ toast("Montagem copiada — cole onde quiser, o código reabre ela aqui."); }
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(done,function(){ fallbackCopy(text); done(); });
-  } else { fallbackCopy(text); done(); }
+  copyText(lines.join("\n"),"Montagem copiada — cole onde quiser, o link reabre ela aqui.");
 }
 function fallbackCopy(text){
   var ta=document.createElement("textarea");
@@ -1057,9 +1317,44 @@ function toast(msg){
 }
 
 /* ================= Render geral + eventos ================= */
-function renderAll(){ renderPresets(); renderBuilder(); renderSummary(); renderGames(); }
+function renderAll(){ renderPresets(); renderBuilder(); renderSummary(); renderGames(); renderSaved(); syncUrl(); }
 
 document.addEventListener("click",function(e){
+  var loadBtn=e.target.closest("[data-load-build]");
+  if(loadBtn){
+    var lb=loadSavedBuilds().filter(function(b){return b.id===loadBtn.getAttribute("data-load-build");})[0];
+    if(lb){
+      state.sel=Object.assign({},lb.sel);
+      pendingDeleteId=null;
+      renderAll();
+      toast("Build “"+lb.name+"” carregada.");
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+    return;
+  }
+  var linkBtn=e.target.closest("[data-link-build]");
+  if(linkBtn){
+    var kb=loadSavedBuilds().filter(function(b){return b.id===linkBtn.getAttribute("data-link-build");})[0];
+    if(kb) copyShareLink(kb.sel);
+    return;
+  }
+  var delBtn=e.target.closest("[data-delete-build]");
+  if(delBtn){
+    var delId=delBtn.getAttribute("data-delete-build");
+    if(pendingDeleteId!==delId){
+      pendingDeleteId=delId;
+      renderSaved();
+      setTimeout(function(){ if(pendingDeleteId===delId){ pendingDeleteId=null; renderSaved(); } },4000);
+      return;
+    }
+    var removed=loadSavedBuilds().filter(function(b){return b.id===delId;})[0];
+    savedBuilds=loadSavedBuilds().filter(function(b){return b.id!==delId;});
+    pendingDeleteId=null;
+    persistSavedBuilds();
+    renderSaved();
+    toast(removed ? "Build “"+removed.name+"” excluída deste navegador." : "Build excluída.");
+    return;
+  }
   var preset=e.target.closest("[data-preset]");
   if(preset){
     var p=PRESETS.filter(function(x){return x.id===preset.getAttribute("data-preset");})[0];
@@ -1136,13 +1431,33 @@ document.getElementById("btn-clear").addEventListener("click",function(){
   toast("Montagem limpa. Comece pelo processador — o resto se filtra sozinho.");
 });
 document.getElementById("btn-copy").addEventListener("click",copyBuild);
+document.getElementById("btn-share").addEventListener("click",function(){ copyShareLink(state.sel); });
+document.getElementById("btn-share-2").addEventListener("click",function(){ copyShareLink(state.sel); });
+document.getElementById("btn-share-3").addEventListener("click",function(){ copyShareLink(state.sel); });
+document.getElementById("btn-save").addEventListener("click",saveCurrentBuild);
+document.getElementById("btn-save-top").addEventListener("click",saveCurrentBuild);
+document.getElementById("save-name").addEventListener("keydown",function(e){
+  if(e.key==="Enter"){ e.preventDefault(); saveCurrentBuild(); }
+});
 document.getElementById("btn-code").addEventListener("click",function(){
   var input=document.getElementById("code-input");
   if(applyCode(input.value)){ renderAll(); input.value=""; toast("Montagem restaurada pelo código."); }
   else toast("Código não reconhecido. Cole o código completo, começando com FORJA1.");
 });
 
+/* Link compartilhável: ?build=<ids separados por ponto> abre já montado.
+   Também aceita o código FORJA1. dentro do parâmetro, por compatibilidade. */
+var loadedFromLink=false, badLink=false;
+try{
+  var buildParam=new URLSearchParams(window.location.search).get("build");
+  if(buildParam){
+    if(applyCode(buildParam)) loadedFromLink=true;
+    else badLink=true;
+  }
+}catch(e){}
 renderAll();
+if(loadedFromLink) toast("Montagem carregada pelo link compartilhado. Salve com um nome para guardar neste navegador.");
+else if(badLink) toast("O link da montagem não foi reconhecido — mostrando a montagem equilibrada.");
 </script>
 </body>
 </html>
