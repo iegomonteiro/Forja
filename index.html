@@ -1038,6 +1038,9 @@ function normText(s){ return String(s).toLowerCase().normalize("NFD").replace(/[
     });
   });
 
+  /* ASUS Dual RX 9060 XT 16 GB (DUAL-RX9060XT-16G): ficha real, 202 mm */
+  CATALOG.gpu.forEach(function(g){ if(g.id==="asus-dual-radeon-rx-9060-xt-16-gb"){ g.len=202; g.specs=["16 GB GDDR6","202 mm","160 W","FSR","Ray Tracing"]; } });
+
   /* ---------- SSDs: modelo × capacidade (× dissipador) ---------- */
   /* [modelo, geração (0=SATA), fator, velocidade, capacidade máx. GB] */
   var SSD_MODELS=[
