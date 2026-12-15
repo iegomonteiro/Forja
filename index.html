@@ -59,7 +59,7 @@
   .lede strong{color:var(--ink)}
 
   /* ---------- presets ---------- */
-  .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:28px 0 8px}
+  .presets{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:28px 0 8px}
   .preset{text-align:left;background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);
     border-radius:var(--radius);padding:18px;position:relative;overflow:hidden;transition:border-color .15s,transform .15s}
   .preset:hover{border-color:var(--line2);transform:translateY(-2px)}
@@ -302,6 +302,7 @@
   @media (max-width:1020px){
     .layout{grid-template-columns:minmax(0,1fr)}
     .side{position:static;order:-1}
+    .presets{grid-template-columns:repeat(2,1fr)}
     .game-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
     .fps-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   }
@@ -499,6 +500,7 @@ mobo: [
  {id:"b650e", name:"Placa-mãe B650E ATX Wi-Fi", price:1699, socket:"AM5", ram:"DDR5", form:"ATX", formRank:3, pcie:5, vrm:3, specs:["Socket AM5","DDR5","ATX","PCIe 5.0","Wi-Fi"]},
  {id:"x670e", name:"Placa-mãe X670E ATX", price:2499, socket:"AM5", ram:"DDR5", form:"ATX", formRank:3, pcie:5, vrm:3, specs:["Socket AM5","DDR5","ATX","PCIe 5.0","Topo de linha"]},
  {id:"h610m", name:"Placa-mãe H610M", price:549, socket:"LGA1700", ram:"DDR4", form:"mATX", formRank:2, pcie:4, vrm:1, specs:["Socket LGA1700","DDR4","Micro-ATX","PCIe 4.0"]},
+ {id:"asus-prime-h610m-a-d4", name:"ASUS Prime H610M-A D4", price:529, socket:"LGA1700", ram:"DDR4", form:"mATX", formRank:2, pcie:4, vrm:1, specs:["Socket LGA1700","DDR4 3200","Micro-ATX","PCIe 4.0 x16","2× M.2 PCIe 3.0"]},
  {id:"b760m-d4", name:"Placa-mãe B760M DDR4", price:899, socket:"LGA1700", ram:"DDR4", form:"mATX", formRank:2, pcie:4, vrm:2, specs:["Socket LGA1700","DDR4","Micro-ATX","PCIe 4.0"]},
  {id:"b760m-d5", name:"Placa-mãe B760M DDR5 Wi-Fi", price:999, socket:"LGA1700", ram:"DDR5", form:"mATX", formRank:2, pcie:4, vrm:2, specs:["Socket LGA1700","DDR5","Micro-ATX","PCIe 4.0","Wi-Fi"]},
  {id:"z790", name:"Placa-mãe Z790 ATX DDR5 Wi-Fi", price:1899, socket:"LGA1700", ram:"DDR5", form:"ATX", formRank:3, pcie:5, vrm:3, specs:["Socket LGA1700","DDR5","ATX","PCIe 5.0","Overclock"]},
@@ -557,7 +559,8 @@ case: [
  {id:"case-mid", name:"Gabinete Mid Tower ATX airflow", price:449, maxForm:3, formLabel:"ATX", gpuMax:400, coolerMax:170, radMax:360, specs:["Até ATX","GPU até 400 mm","Cooler até 170 mm","Frente em mesh"]},
  {id:"case-aquario", name:"Gabinete aquário ATX panorâmico", price:599, maxForm:3, formLabel:"ATX", gpuMax:420, coolerMax:165, radMax:360, specs:["Até ATX","GPU até 420 mm","Cooler até 165 mm","Vidro panorâmico"]},
  {id:"case-mini", name:"Gabinete Mini-ITX compacto", price:549, maxForm:1, formLabel:"Mini-ITX", gpuMax:240, coolerMax:70, radMax:120, specs:["Só Mini-ITX","GPU até 240 mm","Cooler até 70 mm"]},
- {id:"case-full", name:"Gabinete Full Tower ATX", price:899, maxForm:3, formLabel:"ATX", gpuMax:450, coolerMax:190, radMax:420, specs:["Até ATX / E-ATX","GPU até 450 mm","Cooler até 190 mm"]}
+ {id:"case-full", name:"Gabinete Full Tower ATX", price:899, maxForm:3, formLabel:"ATX", gpuMax:450, coolerMax:190, radMax:420, specs:["Até ATX / E-ATX","GPU até 450 mm","Cooler até 190 mm"]},
+ {id:"pichau-hx350", name:"Pichau HX350", price:379, maxForm:3, formLabel:"ATX", gpuMax:330, coolerMax:175, radMax:360, specs:["Até ATX","GPU até 330 mm","Cooler até 175 mm","Mid Tower vidro temperado","4 fans inclusos"]}
 ],
 cooler: [
  {id:"cooler-box", name:"Cooler padrão (box / básico)", price:0, sockets:["AM4","AM5","LGA1700","LGA1851"], h:70, cap:95, rad:0, specs:["Incluso ou básico","70 mm de altura","Até ~95 W"]},
@@ -1338,7 +1341,9 @@ var PRESETS = [
  {id:"equilibrado", tag:"Equilibrado", name:"1440p com folga", desc:"Ryzen 5 7600 + RX 7800 XT e 32 GB DDR5: plataforma AM5 com caminho de upgrade e fôlego para anos.",
   build:{cpu:"r5-7600",mobo:"b650m",ram:"d5-32-2",gpu:"rx7800xt",ssd:"ssd-g4-2tb",psu:"psu750",case:"case-mid",cooler:"cooler-dual"}},
  {id:"ultra", tag:"Ultra", name:"4K sem pedir licença", desc:"Ryzen 7 9800X3D + RTX 4080 SUPER, 64 GB e water cooler: o teto do que faz sentido montar hoje.",
-  build:{cpu:"r7-9800x3d",mobo:"x670e",ram:"d5-64-2",gpu:"rtx4080s",ssd:"ssd-g5-2tb",psu:"psu1000",case:"case-aquario",cooler:"cooler-w360"}}
+  build:{cpu:"r7-9800x3d",mobo:"x670e",ram:"d5-64-2",gpu:"rtx4080s",ssd:"ssd-g5-2tb",psu:"psu1000",case:"case-aquario",cooler:"cooler-w360"}},
+ {id:"pc-do-iego", tag:"Do dono", name:"PC do Iego", desc:"i5-12400F + RX 9060 XT 16 GB, 32 GB DDR4 e Kingston NV3 1 TB: a máquina do Iego, peça por peça.",
+  build:{cpu:"i5-12400f",mobo:"asus-prime-h610m-a-d4",ram:"kingston-fury-beast-32-gb-ddr4-3200-mhz-cl16-2-16-gb",gpu:"asus-dual-radeon-rx-9060-xt-16-gb",ssd:"kingston-nv3-1-tb",psu:"corsair-cx-650-w-80-plus-bronze",case:"pichau-hx350",cooler:"cooler-box"}}
 ];
 
 /* ref = FPS aprox. em 1080p alto com GPU de índice 60; cpuCap = teto com CPU de índice 75
